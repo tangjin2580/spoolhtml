@@ -11,7 +11,8 @@ const PORT = 9413;
 const targetUrl = process.argv[2] || 'http://127.0.0.1:8097/';
 const userDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdpn-'));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const OUT = path.resolve(__dirname);
+// 截图输出到系统临时目录，避免弄脏项目根目录；可用 SHOT_DIR 覆盖
+const OUT = process.env.SHOT_DIR || '/tmp';
 
 (async () => {
   const chrome = spawn(CHROME, [

@@ -91,6 +91,8 @@ node route_probe.js   http://192.168.31.5:8088   # hash 路由
 ```
 
 > 输出请**重定向到文件再解析**，不要 `| head`（SIGPIPE 会造成假失败）。
+> 探针截图统一输出到系统临时目录 `/tmp`，不会弄脏项目根；
+> 需要归档时用 `SHOT_DIR=<目录> node <probe>.js <base>` 指定输出位置。
 
 ---
 
