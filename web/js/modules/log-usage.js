@@ -5,7 +5,7 @@ import { state } from '../core/state.js';
 import { API } from '../core/api.js';
 import { $, esc } from '../core/dom.js';
 import { num, r1 } from '../core/format.js';
-import { filamentOf, boundOf, printSpoolTargets } from '../core/spools.js';
+import { filamentOf, boundOf, boundTrayOf, printSpoolTargets } from '../core/spools.js';
 import { load } from '../core/data.js';
 
 function logMarkKey(spoolId, taskKey) {
@@ -43,9 +43,12 @@ export function openLogModal(p) {
   // 目标全部未绑定时，退化为可选在库料卷，让用户自行指定
   var anyBound = targets.some(function (t) { return !!t.spool; });
   if (!anyBound) {
+    // 标注每卷的位置：柜子里没上机的料卷不该被记消耗，写入时一眼可辨
     opts = state.spools.map(function (s) {
       var f = filamentOf(s);
-      return '<option value="spool:' + s.id + '">' + esc(f.vendor + ' ' + f.name) + '（' + r1(s.remaining_weight) + ' g）</option>';
+      var where = s.location ? s.location : '未标注位置';
+      return '<option value="spool:' + s.id + '">' + esc(f.vendor + ' ' + f.name) +
+        '（' + r1(s.remaining_weight) + ' g · ' + esc(where) + '）</option>';
     }).join('');
   }
   sel.innerHTML = opts;
@@ -90,6 +93,13 @@ export function syncLogFields() {
   if (spool && logMarked(spool.id, logCtx.taskKey)) {
     hint.className = 'log-hint is-err';
     hint.textContent = '本次任务似乎已经补记过（本地标记），再次写入会重复累加，请确认。';
+  } else if (spool && !boundTrayOf(spool)) {
+    // 该料卷当前没有绑定任何槽位，说明它没在这台机器上，
+    // 补记消耗多半是选错了 —— 明确提示，避免把柜子里的料记成已消耗
+    hint.className = 'log-hint is-err';
+    hint.textContent = '「' + filamentOf(spool).vendor + ' ' + filamentOf(spool).name + '」当前未绑定任何槽位' +
+      '（位置：' + (spool.location || '未标注') + '），可能并未参与本次打印。' +
+      '确认它确实用掉了，再写入本次消耗量。';
   } else if (p.running) {
     hint.textContent = 'Spoolman 的 use 接口按增量累加。此处填本次实际消耗量并累加到该料卷的已用重量上；' +
       '任务尚未结束，建议打印完成后再补记。';
