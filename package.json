@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node tools/build.js",
     "serve": "node tools/serve.js",
-    "check": "node tools/check-cycles.js && node tools/check-deps.js && node tools/check-exports.js"
+    "check": "node tools/check-cycles.js && node tools/check-deps.js && node tools/check-exports.js",
+    "test": "node tools/test-all.js"
   },
   "devDependencies": {
     "ws": "^8.23.1"

@@ -14,7 +14,8 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
-const LEGACY = path.join(SRC, '_legacy');
+// 旧版单文件实现已归档到项目根的 legacy/（原 src/_legacy/ 内容与其完全一致）
+const LEGACY = path.join(ROOT, 'legacy');
 
 const jsLines = fs.readFileSync(path.join(LEGACY, 'dashboard.js'), 'utf8').split('\n');
 const cssLines = fs.readFileSync(path.join(LEGACY, 'dashboard.css'), 'utf8').split('\n');

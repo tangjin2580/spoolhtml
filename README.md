@@ -35,9 +35,13 @@ src/                 源码（改这里）
     └── render.js    渲染调度
 web/                 构建产物 = 部署物（勿直接改）
 tools/               build.js 构建、check-*.js 静态检查、serve.js 本地服务、截图工具
+tests/
+├── probes/          CDP headless 回归探针（16 个）
+└── e2e/             Python 端到端测试（补记通道 / Origin 校验 / 回滚核验）
+legacy/              旧版单文件实现归档（index.html + dashboard.* + custom.*）
+assets/              字体
 gateway/             nginx 反代配置 + compose（部署到 NAS）
 history/             历史记录服务（Python）+ compose
-*_probe.js           CDP headless 回归探针
 ```
 
 ---
@@ -49,6 +53,7 @@ npm install          # 仅探针需要 ws
 npm run build        # src/ → web/（改完源码必须执行）
 npm run check        # 循环依赖 / 漏 import / 导出名校验
 npm run serve        # http://127.0.0.1:8097 ，静态读 web/，API 转发到 NAS
+npm test             # 跑全部回归探针（需本地 Chrome）
 ```
 
 > ⚠️ `tools/serve.js` 的静态根是 **`web/`**（构建产物），不是 `src/`。
@@ -77,17 +82,25 @@ ssh -p 8022 lixin@192.168.31.5 'cd /vol1/1000/Dockers/spoolman-updater && docker
 
 ## 回归探针
 
-全部为 CDP headless 脚本，输出 JSON：
+全部为 CDP headless 脚本，位于 `tests/probes/`，输出 JSON：
 
 ```bash
-node ov_probe.js      http://192.168.31.5:8088   # 总览专项（指标卡/环形图/响应式/主题）
-node regress_probe.js http://192.168.31.5:8088   # 全局回归
-node theme_probe.js   http://192.168.31.5:8088   # 主题切换 / 持久化
-node print_probe.js   http://192.168.31.5:8088   # 打印任务 + 补记弹窗
-node act_pager_probe.js http://192.168.31.5:8088 # 活动流分页
-node tray_probe.js    http://192.168.31.5:8088   # 托盘展开收起
-node nav_probe.js     http://192.168.31.5:8088   # 导航胶囊
-node route_probe.js   http://192.168.31.5:8088   # hash 路由
+node tests/probes/ov_probe.js      http://192.168.31.5:8088   # 总览专项（指标卡/环形图/响应式/主题）
+node tests/probes/regress_probe.js http://192.168.31.5:8088   # 全局回归
+node tests/probes/theme_probe.js   http://192.168.31.5:8088   # 主题切换 / 持久化
+node tests/probes/print_probe.js   http://192.168.31.5:8088   # 打印任务 + 补记弹窗
+node tests/probes/act_pager_probe.js http://192.168.31.5:8088 # 活动流分页
+node tests/probes/tray_probe.js    http://192.168.31.5:8088   # 托盘展开收起
+node tests/probes/nav_probe.js     http://192.168.31.5:8088   # 导航胶囊
+node tests/probes/route_probe.js   http://192.168.31.5:8088   # hash 路由
+```
+
+Python 端到端测试位于 `tests/e2e/`（需服务已启动）：
+
+```bash
+python3 tests/e2e/test_use_api.py    # 补记通道：网关 PUT → Spoolman use
+python3 tests/e2e/test_origin.py     # Origin 校验：匹配放行 / 不匹配拒绝
+python3 tests/e2e/rollback_e2e.py    # 回滚写入并核验料卷未被污染
 ```
 
 > 输出请**重定向到文件再解析**，不要 `| head`（SIGPIPE 会造成假失败）。
