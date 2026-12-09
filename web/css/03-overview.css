@@ -421,21 +421,7 @@
 }
 .print-stage { margin-top: 3px; font-size: 11.5px; color: var(--txt-3); }
 
-/* 进度条：保留原有过渡动画 */
-.print-bar {
-  height: 6px;
-  margin-top: 15px;
-  border-radius: 999px;
-  background: var(--track);
-  overflow: hidden;
-}
-.print-bar span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
-  transition: width 0.5s var(--ease);
-}
+/* 打印进度：飞机航线组件样式见 15-flight.css */
 
 /* 事实行：标签在上、数值在下 */
 .print-facts {

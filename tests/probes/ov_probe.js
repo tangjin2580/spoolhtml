@@ -139,7 +139,7 @@ const out = {};
         badge: (card.querySelector('.print-badge')||{}).textContent,
         task: (card.querySelector('.print-task')||{}).textContent.trim(),
         pct: (card.querySelector('.print-pct')||{}).textContent.trim(),
-        barWidth: ((card.querySelector('.print-bar span')||{style:{}}).style.width)||'',
+        flightVal: ((card.querySelector('.print-flight__range')||{style:{getPropertyValue:()=>''}}).style.getPropertyValue('--val')||'').trim(),
         facts: Array.from(card.querySelectorAll('.print-facts .pf')).map(p => ({
           label: (p.querySelector('.pf-label')||{}).textContent.trim(),
           value: (p.querySelector('.pf-value')||{}).textContent.trim()

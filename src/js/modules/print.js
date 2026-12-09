@@ -155,6 +155,50 @@ function filamentUseHtml(targets) {
     '</div>';
 }
 
+/* ── 飞机航线进度条 ──
+   组件来源：Custom Range Slider With Flight Icon in CSS
+   https://codehim.com/?p=11434 ，作者 Alvaro Montoro，MIT License
+   —— 滑块只读：进度由真实 print_progress 驱动，不允许用户拖动造成假数据；
+      外部容器用 role=progressbar 承载语义，读屏可正常获取百分比。 */
+function flightHtml(fromVal, toVal) {
+  var from = Math.max(0, Math.min(100, fromVal));
+  var to = Math.max(0, Math.min(100, toVal));
+  return '<div class="print-flight" role="progressbar" aria-label="打印进度"' +
+    ' aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + to.toFixed(0) + '">' +
+    '<span class="print-flight__cap">开始</span>' +
+    '<input type="range" class="flight print-flight__range" min="0" max="100" step="any"' +
+    ' value="' + from.toFixed(2) + '" style="--val:' + from.toFixed(2) + '"' +
+    ' aria-hidden="true" tabindex="-1" />' +
+    '<span class="print-flight__cap">完成</span>' +
+    '</div>';
+}
+
+/* 进度刷新时让飞机沿航线滑过去，而不是瞬移。
+   input.value 决定机身位置，--val 决定已飞过的航段与云层漂移，两者需同步更新。
+   flightPrev 记录上一次渲染的进度，跨 innerHTML 重建后仍能从原位起飞。 */
+var flightPrev = 0;
+function animateFlight(input, to) {
+  var from = flightPrev;
+  flightPrev = to;
+  if (Math.abs(to - from) < 0.05) {
+    input.value = to;
+    input.style.setProperty('--val', to);
+    return;
+  }
+  var dur = 700;
+  var t0 = null;
+  function step(ts) {
+    if (t0 === null) t0 = ts;
+    var k = Math.min(1, (ts - t0) / dur);
+    var e = 1 - Math.pow(1 - k, 3);          // ease-out cubic
+    var v = from + (to - from) * e;
+    input.value = v;
+    input.style.setProperty('--val', v);
+    if (k < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
 export function renderPrintLive() {
   var sec = $('#printLive');
   var host = $('#printCard');
@@ -175,6 +219,7 @@ export function renderPrintLive() {
   if (!p.running && !p.taskName) {
     if (desc) desc.textContent = '当前没有打印任务';
     host.innerHTML = '<div class="print-idle">当前没有打印任务</div>';
+    flightPrev = 0;
     updatePrintPill();
     return;
   }
@@ -198,7 +243,7 @@ export function renderPrintLive() {
     '</div>' +
     '</div>';
 
-  var bar = '<div class="print-bar"><span style="width:' + pctVal.toFixed(1) + '%"></span></div>';
+  var bar = flightHtml(flightPrev, pctVal);
 
   var facts = '<div class="print-facts">';
   if (p.totalLayer > 0) {
@@ -235,6 +280,14 @@ export function renderPrintLive() {
     filamentUseHtml(targets) +
     amsSummaryHtml() +
     note + btn;
+
+  // 飞机沿航线滑到新进度（读屏百分比同步刷新）
+  var flightInput = host.querySelector('.print-flight__range');
+  if (flightInput) {
+    animateFlight(flightInput, pctVal);
+    var flightBox = host.querySelector('.print-flight');
+    if (flightBox) flightBox.setAttribute('aria-valuenow', pctVal.toFixed(0));
+  }
 
   var b = $('#btnLogUse');
   if (b) b.onclick = function () { openLogModal(p); };

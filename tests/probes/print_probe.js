@@ -80,7 +80,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
           desc: desc ? desc.textContent.trim() : null,
           badge: (() => { const b = card && card.querySelector('.print-badge'); return b ? b.textContent.trim() : null; })(),
           task: (() => { const t = card && card.querySelector('.print-task'); return t ? t.textContent.trim() : null; })(),
-          barWidth: (() => { const s = card && card.querySelector('.print-bar span'); return s ? s.style.width : null; })(),
+          flight: (() => {
+            const box = card && card.querySelector('.print-flight');
+            const inp = card && card.querySelector('.print-flight__range');
+            if (!box || !inp) return null;
+            const cs = getComputedStyle(inp);
+            return {
+              val: cs.getPropertyValue('--val').trim(),
+              value: inp.value,
+              role: box.getAttribute('role'),
+              ariaNow: box.getAttribute('aria-valuenow'),
+              caps: Array.from(box.querySelectorAll('.print-flight__cap')).map(c => c.textContent.trim()),
+              pointerEvents: cs.pointerEvents
+            };
+          })(),
           facts: (() => {
             const host = card && card.querySelector('.print-facts');
             if (!host) return [];
