@@ -1,0 +1,325 @@
+/* ===========================================================
+   顶栏 / 页面容器 / 主区域
+   =========================================================== */
+
+/* ===========================================================
+   顶栏
+   =========================================================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  height: 52px;
+  padding: 0 var(--pad);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  backdrop-filter: saturate(140%) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* 产品标识：三个料卷轮廓，非发光方块 */
+.brand-mark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  flex: none;
+}
+.brand-mark span {
+  flex: 1;
+  border-radius: 1px;
+  background: var(--txt-3);
+}
+.brand-mark span:nth-child(1) { height: 55%; background: var(--accent); }
+.brand-mark span:nth-child(2) { height: 100%; }
+.brand-mark span:nth-child(3) { height: 72%; }
+
+.brand-text {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  min-width: 0;
+}
+.brand-text h1 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.brand-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--txt-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dot-sep { margin: 0 6px; opacity: 0.5; }
+
+/* 连接状态：文字色点，无发光 */
+.sys-status {
+  color: var(--accent);
+}
+.sys-status.is-off { color: var(--danger); }
+
+/* ── 胶囊导航 Anchored Tabs ──
+   参考 CodePen「cbolson / gbMmPXM」：基于 CSS Anchor Positioning，
+   悬停与激活两个指示胶囊在锚点之间弹性滑动（linear() 缓动）。
+   静止时悬停胶囊铺满轨道，鼠标移入某项时收拢到该项；
+   激活胶囊始终停在当前项，颜色取项目主色。
+   一级导航与二级导航共用这套组件。 */
+.pillnav {
+  --nav-blob: var(--accent-blob);
+  --nav-pill: var(--accent);
+  --nav-pill-ink: var(--accent-ink);
+  --nav-ease: linear(0, 1 44.7%, 0.898 51.8%, 0.874 55.1%, 0.866 58.4%, 0.888 64.3%, 1 77.4%, 0.98 84.5%, 1);
+  --nav-item-h: 26px;
+  --nav-item-pad: 13px;
+  --nav-item-size: 13px;
+
+  position: relative;
+  isolation: isolate;      /* 让 z-index:-1 的指示胶囊只在本轨道内叠放 */
+  flex: none;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--track);
+}
+
+/* 指示胶囊：绝对定位，四边由锚点尺寸决定 */
+.pillnav::before,
+.pillnav::after {
+  content: "";
+  position: absolute;
+  top: anchor(top);
+  left: anchor(left);
+  right: anchor(right);
+  bottom: anchor(bottom);
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: 600ms var(--nav-ease);
+}
+/* 悬停胶囊：静止时铺满整条轨道 */
+.pillnav::before {
+  position-anchor: --nav-hover;
+  background: var(--nav-blob);
+}
+/* 激活胶囊：始终停在当前项 */
+.pillnav::after {
+  position-anchor: --nav-current;
+  background: var(--nav-pill);
+}
+
+.pillnav-track {
+  anchor-name: --nav-hover;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+}
+.pillnav-track > a,
+.pillnav-track > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--nav-item-h);
+  padding: 0 var(--nav-item-pad);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--txt-2);
+  font-family: inherit;
+  font-size: var(--nav-item-size);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 150ms ease-in-out;
+}
+/* 悬停项接管悬停锚点，胶囊收拢过来 */
+.pillnav-track > a:hover,
+.pillnav-track > button:hover {
+  anchor-name: --nav-hover;
+  color: var(--txt);
+}
+/* 当前项：接管激活锚点，文字转深色压在实心胶囊上 */
+.pillnav-track > .active {
+  anchor-name: --nav-current;
+  color: var(--nav-pill-ink);
+  font-weight: 600;
+}
+
+/* 浏览器不支持锚点定位时退化为静态高亮 */
+@supports not (anchor-name: --a) {
+  .pillnav::before,
+  .pillnav::after { display: none; }
+  .pillnav-track > .active {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .pillnav-track > a:hover,
+  .pillnav-track > button:hover { background: var(--nav-blob); }
+}
+
+/* 一级导航：顶栏主导航 */
+.topnav {
+  --nav-item-h: 26px;
+  --nav-item-pad: 13px;
+  --nav-item-size: 13px;
+}
+
+/* ── 顶栏工具区：与一级导航视觉分离 ── */
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.topbar-tools a,
+.topbar-tools button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--txt-2);
+  font-size: 13px;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s var(--ease), background-color 0.14s var(--ease);
+}
+.topbar-tools a:hover,
+.topbar-tools button:hover {
+  color: var(--txt);
+  background: var(--hover);
+}
+.topbar-tools svg { width: 14px; height: 14px; flex: none; }
+
+/* 经典页：外部入口，左侧加分隔线与主导航区隔 */
+.nav-legacy {
+  color: var(--txt-3) !important;
+  border-left: 1px solid var(--line);
+  margin-left: 6px;
+  padding-left: 14px !important;
+}
+.nav-legacy:hover { color: var(--txt-2) !important; }
+.nav-legacy::after { display: none; }
+
+/* 原生页：与「经典页」同级的外部入口，但不带左侧分隔线 */
+.nav-ext {
+  color: var(--txt-3) !important;
+  margin-left: 2px;
+}
+.nav-ext:hover { color: var(--txt-2) !important; }
+.nav-ext::after { display: none; }
+
+/* ── 全局打印状态徽标：任何页面都能看到当前是否有任务在跑 ── */
+.print-pill {
+  padding: 0 9px !important;
+  margin-right: 4px;
+  border: 1px solid var(--accent-line) !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  font-size: 11.5px !important;
+  gap: 6px !important;
+}
+.print-pill:hover { background: var(--accent-soft) !important; }
+.print-pill[hidden] { display: none; }
+.pp-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+  /* 打印中缓慢呼吸，静态页面也有生命感 */
+  animation: pp-blink 1.9s ease-in-out infinite;
+}
+@keyframes pp-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.28; }
+}
+.pp-text { font-variant-numeric: tabular-nums; }
+
+/* ===========================================================
+   页面容器：四个一级页面互斥显示
+   =========================================================== */
+.view[hidden] { display: none; }
+.view {
+  padding-top: 26px;
+  animation: view-in 0.22s var(--ease);
+}
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── 二级导航：页内标签，与一级导航共用胶囊组件 ── */
+.subnav {
+  --nav-item-h: 24px;
+  --nav-item-pad: 12px;
+  --nav-item-size: 12.5px;
+  margin-bottom: 18px;
+}
+
+/* 二级面板：互斥显示 */
+.subpanel[hidden] { display: none; }
+
+/* ===========================================================
+   主区域
+   =========================================================== */
+.main {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+.section { margin-top: 38px; }
+.section:first-of-type { margin-top: 0; }
+
+/* 区块标题：小字号 + 细分隔线，不用大标题卡片 */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--txt);
+}
+.section-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--txt-3);
+}
+

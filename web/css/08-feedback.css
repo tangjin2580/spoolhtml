@@ -1,0 +1,55 @@
+/* ===========================================================
+   空状态与页脚
+   =========================================================== */
+
+/* ===========================================================
+   空状态
+   =========================================================== */
+.empty-state {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 22px 0;
+  color: var(--txt-3);
+  font-size: 12px;
+}
+.empty-state svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  opacity: 0.55;
+}
+.empty-state b {
+  display: block;
+  font-weight: 500;
+  color: var(--txt-2);
+  font-size: 12.5px;
+}
+.empty-state div div { font-size: 11px; color: var(--txt-3); }
+
+/* ===========================================================
+   页脚
+   =========================================================== */
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 1560px;
+  margin: 40px auto 0;
+  padding: 16px var(--pad) 56px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--txt-3);
+}
+
+.footer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  text-align: center;
+}
+

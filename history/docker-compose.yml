@@ -1,0 +1,37 @@
+services:
+  spoolman-history:
+    image: python:3.11-slim
+    container_name: spoolman-history
+    restart: unless-stopped
+    working_dir: /app
+    command: ["python", "-u", "server.py"]
+    environment:
+      - TZ=Asia/Shanghai
+      - HA_URL=${HA_URL}
+      - HA_TOKEN=${HA_TOKEN}
+      - PRINTER_PREFIX=${PRINTER_PREFIX}
+      - PRINTER_NAME=${PRINTER_NAME}
+      - DB_PATH=/data/print_history.db
+      - PORT=8090
+      - POLL_INTERVAL=${POLL_INTERVAL:-30}
+    volumes:
+      - ./server.py:/app/server.py:ro
+      - ./data:/data
+    networks:
+      - spoolman-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8090/health',timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  spoolman-net:
+    external: true
+    name: spoolman-net

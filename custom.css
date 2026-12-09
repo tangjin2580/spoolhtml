@@ -1,0 +1,549 @@
+/* ===========================================================
+   Spoolman Updater 自定义主题（覆盖 Angular Material 默认样式）
+   原则：只改视觉，不动布局结构与交互
+   =========================================================== */
+
+:root {
+  --su-bg: #0a0d13;
+  --su-bg-2: #0e131c;
+  --su-panel: #141a25;
+  --su-panel-hi: #182030;
+  --su-line: rgba(255, 255, 255, 0.07);
+  --su-line-hi: rgba(255, 255, 255, 0.14);
+  --su-txt: #e6ebf4;
+  --su-muted: #8892a4;
+  --su-accent: #34d399;
+  --su-accent-2: #22c55e;
+  --su-radius: 16px;
+}
+
+/* ---------- 基础 ---------- */
+html,
+body {
+  background: var(--su-bg) !important;
+  color: var(--su-txt) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", Inter, Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  background-image: radial-gradient(
+      900px 480px at 12% -8%,
+      rgba(52, 211, 153, 0.1),
+      transparent 60%
+    ),
+    radial-gradient(760px 420px at 92% 0%, rgba(56, 130, 246, 0.09), transparent 62%) !important;
+  background-attachment: fixed;
+}
+
+/* ---------- 顶栏 ---------- */
+.mat-toolbar.toolbar,
+mat-toolbar.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 62px !important;
+  min-height: 62px !important;
+  padding: 0 22px !important;
+  background: rgba(10, 13, 19, 0.78) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--su-line) !important;
+  box-shadow: none !important;
+  color: var(--su-txt) !important;
+}
+
+.mat-toolbar .title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16.5px !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.015em;
+}
+
+.mat-toolbar .title::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--su-accent);
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.16),
+    0 0 14px rgba(52, 211, 153, 0.7);
+}
+
+.mat-toolbar .mat-mdc-icon-button {
+  color: var(--su-muted) !important;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.mat-toolbar .mat-mdc-icon-button:hover {
+  color: var(--su-accent) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* ---------- 页面容器 ---------- */
+.spool-component {
+  display: block;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 30px 24px 64px;
+}
+
+.ams-container {
+  margin-bottom: 26px;
+}
+
+/* AMS 外层卡片 → 退化成“分组容器”，去掉 Material 的灰底与阴影 */
+mat-card.ams-card {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+mat-card.ams-card > .mat-mdc-card-header {
+  padding: 0 0 14px 16px !important;
+}
+
+mat-card.ams-card > .mat-mdc-card-header .mat-mdc-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--su-muted) !important;
+}
+
+mat-card.ams-card > .mat-mdc-card-header .mat-mdc-card-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--su-line-hi),
+    rgba(255, 255, 255, 0)
+  );
+}
+
+mat-card.ams-card > .mat-mdc-card-content.ams {
+  padding: 0 !important;
+}
+
+/* ---------- 托盘网格 ---------- */
+.tray-container {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* ---------- 单个托盘卡片 ---------- */
+mat-card.tray-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 236px !important;
+  padding: 16px 16px 14px !important;
+  border-radius: var(--su-radius) !important;
+  border: 1px solid var(--su-line) !important;
+  background: linear-gradient(
+    170deg,
+    var(--su-panel-hi) 0%,
+    var(--su-panel) 58%,
+    #101520 100%
+  ) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 14px 34px -22px rgba(0, 0, 0, 0.95) !important;
+  transition: border-color 0.18s ease, transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+mat-card.tray-card:hover {
+  border-color: rgba(52, 211, 153, 0.32) !important;
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 20px 44px -24px rgba(0, 0, 0, 1) !important;
+}
+
+mat-card.tray-card > .mat-mdc-card-header {
+  padding: 0 0 14px !important;
+  margin: 0 !important;
+  border-bottom: 0 !important;
+}
+
+mat-card.tray-card > .mat-mdc-card-header .mat-mdc-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--su-line);
+  font-size: 11.5px !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #b9c4d6 !important;
+}
+
+mat-card.tray-card > .mat-mdc-card-header .mat-mdc-card-title::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5b6678;
+}
+
+mat-card.tray-card:hover
+  > .mat-mdc-card-header
+  .mat-mdc-card-title::before {
+  background: var(--su-accent);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+}
+
+mat-card.tray-card > .mat-mdc-card-content.trays {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1 1 auto !important;
+  padding: 0 !important;
+}
+
+.tray {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 12px;
+}
+
+/* 未绑定料卷时的占位提示，填补空白区域 */
+.tray:has(app-spool-item:empty)::before {
+  content: "未绑定料卷";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 78px;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.014);
+  color: #8b96a9;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 料卷信息 ---------- */
+app-spool-item {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px 7px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.028);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+app-spool-item > span {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--su-muted);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+app-spool-item > span:first-child {
+  flex: 0 0 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--su-txt);
+  letter-spacing: 0.01em;
+}
+
+/* 余量那行单独用等宽数字 */
+app-spool-item > span:nth-last-child(1) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 空状态：app-spool-item 内没有任何 span 时隐藏外框
+   注意必须带 !important，否则会被上面的 display:flex !important 覆盖 */
+app-spool-item:empty,
+app-spool-item:not(:has(span)) {
+  display: none !important;
+}
+
+app-spool-item .spool-color {
+  align-self: center;
+  width: auto !important;
+  margin-top: 0;
+  padding: 3px 9px !important;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- 下拉选择框 ---------- */
+.mat-mdc-form-field {
+  width: 100% !important;
+  font-size: 13px;
+}
+
+.mat-mdc-text-field-wrapper.mdc-text-field--filled {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid var(--su-line) !important;
+  border-radius: 11px !important;
+  padding: 0 4px !important;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.mat-mdc-text-field-wrapper.mdc-text-field--filled:hover {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border-color: var(--su-line-hi) !important;
+}
+
+.mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper.mdc-text-field--filled {
+  border-color: rgba(52, 211, 153, 0.6) !important;
+  background: rgba(52, 211, 153, 0.06) !important;
+}
+
+.mat-mdc-form-field-focus-overlay {
+  display: none !important;
+}
+
+.mdc-line-ripple,
+.mat-mdc-form-field-subscript-wrapper {
+  display: none !important;
+}
+
+.mat-mdc-form-field-infix {
+  min-height: 0 !important;
+  padding-top: 11px !important;
+  padding-bottom: 11px !important;
+}
+
+.mat-mdc-floating-label {
+  color: var(--su-muted) !important;
+  font-size: 12.5px !important;
+}
+
+.mat-mdc-input-element {
+  color: var(--su-txt) !important;
+  caret-color: var(--su-accent) !important;
+  font-size: 13px !important;
+}
+
+/* ---------- 按钮 ---------- */
+.mat-mdc-card-actions {
+  padding: 14px 0 0 !important;
+  margin: auto 0 0 !important;
+  min-height: 0 !important;
+}
+
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-unelevated-button.mat-primary {
+  width: 100%;
+  height: 40px;
+  border-radius: 11px !important;
+  background: linear-gradient(180deg, #4ae3a8, var(--su-accent-2)) !important;
+  color: #05231a !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 24px -14px rgba(34, 197, 94, 0.95) !important;
+  transition: filter 0.16s ease, transform 0.16s ease;
+}
+
+.mat-mdc-raised-button.mat-primary:hover,
+.mat-mdc-unelevated-button.mat-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.mat-mdc-raised-button.mat-primary:active {
+  transform: translateY(0);
+  filter: brightness(0.96);
+}
+
+/* ---------- 自动补全浮层 ---------- */
+.mat-mdc-autocomplete-panel,
+.mat-autocomplete-panel,
+.cdk-overlay-pane .mat-mdc-autocomplete-panel {
+  background: #161c28 !important;
+  border: 1px solid var(--su-line-hi) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.95) !important;
+}
+
+.mat-mdc-option,
+.mat-option {
+  color: var(--su-txt) !important;
+  font-size: 13px !important;
+}
+
+.mat-mdc-option:hover,
+.mat-mdc-option.mat-mdc-option-active,
+.mat-option.mat-active {
+  background: rgba(52, 211, 153, 0.12) !important;
+}
+
+/* ---------- 滚动条 ---------- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+  background-clip: content-box;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1180px) {
+  .tray-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .spool-component {
+    padding: 20px 14px 48px;
+  }
+
+  .tray-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- 页脚说明 ---------- */
+.spool-component::after {
+  content: "托盘绑定料卷后，打印结束会自动扣减 Spoolman 余量";
+  display: block;
+  margin: 34px auto 0;
+  padding-top: 18px;
+  max-width: 520px;
+  border-top: 1px solid var(--su-line);
+  text-align: center;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: #596475;
+}
+
+/* ---------- 顶栏「耗材管理」入口 ---------- */
+.mat-toolbar .su-manage-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+  padding: 7px 13px 7px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  background: rgba(52, 211, 153, 0.09);
+  color: var(--su-accent) !important;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.mat-toolbar .su-manage-link .material-icons {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.mat-toolbar .su-manage-link:hover {
+  background: rgba(52, 211, 153, 0.18);
+  border-color: rgba(52, 211, 153, 0.55);
+  transform: translateY(-1px);
+}
+
+.mat-toolbar .su-manage-link:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 680px) {
+  .mat-toolbar .su-manage-link .su-manage-txt {
+    display: none;
+  }
+  .mat-toolbar .su-manage-link {
+    padding: 7px 9px;
+  }
+}
+
+/* ---------- 输入框：隐藏浮动标签，避免与 placeholder 重叠 ---------- */
+.mat-mdc-form-field .mat-mdc-floating-label {
+  display: none !important;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-infix {
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+}
+
+.mat-mdc-form-field .mat-mdc-input-element::placeholder {
+  color: var(--su-muted) !important;
+  opacity: 1;
+}
+
+/* ---------- 下拉面板：加宽 + 单行省略 ---------- */
+.mat-mdc-autocomplete-panel {
+  min-width: 400px !important;
+  max-width: 520px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--su-line-hi) !important;
+  background: #131a26 !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6) !important;
+  padding: 6px !important;
+}
+
+.mat-mdc-autocomplete-panel mat-option {
+  border-radius: 9px !important;
+  margin: 2px 0 !important;
+  height: 42px !important;
+  font-size: 13px !important;
+}
+
+.mat-mdc-autocomplete-panel mat-option .spool-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.mat-mdc-autocomplete-panel mat-option .spool-option > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mat-mdc-autocomplete-panel mat-option.mat-mdc-option-active,
+.mat-mdc-autocomplete-panel mat-option:hover {
+  background: rgba(52, 211, 153, 0.12) !important;
+}

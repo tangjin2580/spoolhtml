@@ -1,0 +1,81 @@
+/* ===========================================================
+   选择器与按钮
+   =========================================================== */
+
+/* ===========================================================
+   选择器 / 按钮
+   =========================================================== */
+.sel {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 28px;
+  padding: 0 24px 0 9px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background-color: var(--surface-2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23858E9D' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 9px;
+  color: var(--txt-2);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color 0.14s var(--ease), color 0.14s var(--ease);
+}
+.sel:hover { border-color: var(--line-strong); color: var(--txt); }
+.sel:focus { outline: none; border-color: var(--accent-line); color: var(--txt); }
+.sel:disabled { opacity: 0.5; cursor: not-allowed; }
+.sel option { background: var(--surface-2); color: var(--txt); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--txt-2);
+  font-size: 12.5px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.14s var(--ease), color 0.14s var(--ease), background-color 0.14s var(--ease);
+}
+.btn:hover { border-color: var(--line-strong); color: var(--txt); }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+.btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
+
+/* 时间范围切换：文字型，非胶囊 */
+.range-switch {
+  display: inline-flex;
+  gap: 1px;
+}
+.range-switch button {
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--txt-3);
+  font-size: 11.5px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.14s var(--ease), background-color 0.14s var(--ease);
+}
+.range-switch button:hover { color: var(--txt-2); background: var(--hover); }
+.range-switch button.active {
+  color: var(--txt);
+  background: var(--surface-3);
+}
+

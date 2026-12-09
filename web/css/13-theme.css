@@ -1,0 +1,236 @@
+/* ===========================================================
+   主题切换器（参考 CodePen「Variable Themes」ryanparag/qBJOQWZ）
+   —— 顶栏按钮：三横杠 + 圆点交错（Uiverse nasty-moose 改造版）
+   —— 弹出面板：当前主题指示条 + 四套主题的图标 / 名称 / 色板 / 当前标记
+   =========================================================== */
+
+.theme-picker {
+  position: relative;
+  flex: none;
+}
+
+/* ── 按钮：三条横杠，悬停时圆点左右交错 ──
+   From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/nasty-moose-44
+   MIT License, Copyright (c) vinodjangid07 (Vinod Jangid)
+   —— 原设计是「实心紫底 + 白杠」，与顶栏线框按钮语言冲突，
+      这里改为透明底 + 灰杠（与「相机」同规格），橙点仅作小面积点睛 */
+.theme-picker .theme-btn {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--txt-2);
+  cursor: pointer;
+  transition: color 0.14s var(--ease), background-color 0.14s var(--ease);
+}
+.theme-picker .theme-btn:hover {
+  color: var(--txt);
+  background: var(--hover);
+}
+.theme-picker .theme-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 横杠：与顶栏其它图标同色，hover 随文字一起提亮 */
+.theme-btn__bar {
+  width: 60%;
+  height: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-radius: 2px;
+  background: currentColor;
+}
+/* 圆点：小滚珠嵌在杠上，悬停时左右交错。
+   原设计用 content-box（2px 圆点 + 2px 白边），此处显式声明，
+   否则会被全局 border-box 压成 2px 见方；
+   白边改用 --surface，浅色下是白色描边、深色下是深色描边，都像「嵌进去」。
+   直径 5px + 位移 ±3px，恰好在 60% 宽的横杠内滑动不越界 */
+.theme-btn__bar::before {
+  content: "";
+  box-sizing: border-box;
+  width: 5px;
+  height: 5px;
+  position: absolute;
+  border: 1.5px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  transition: transform 0.3s var(--ease);
+}
+.theme-btn__bar--1::before { transform: translateX(-3px); }
+.theme-btn__bar--2::before { transform: translateX(3px); }
+.theme-picker .theme-btn:hover .theme-btn__bar--1::before { transform: translateX(3px); }
+.theme-picker .theme-btn:hover .theme-btn__bar--2::before { transform: translateX(-3px); }
+
+/* ── 面板顶部：当前主题指示条 ──
+   原按钮里的「纵向图标列滑动」动效移到这里，切换主题时图标照样滑到位 */
+.theme-now {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px 9px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+/* 窗口：裁切 + 上下渐隐，形成「图标从缝隙中滑过」的感觉 */
+.theme-now__win {
+  position: relative;
+  width: 20px;
+  height: 28px;
+  flex: none;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 66%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 66%, transparent 100%);
+}
+/* 图标列：四枚图标纵向排开，整体位移 */
+.theme-now__col {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 420ms var(--ease);
+}
+.theme-now__col svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin: 6px 0;   /* 行高 = 15 + 12 = 27px，与 JS 的 ROW 对齐 */
+  color: var(--accent);
+}
+.theme-now__txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.theme-now__txt b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--txt);
+}
+.theme-now__txt small {
+  font-size: 10.5px;
+  color: var(--txt-3);
+}
+
+/* ── 弹出面板 ── */
+.theme-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 90;
+  width: 236px;
+  padding: 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  animation: theme-menu-in 0.16s var(--ease);
+}
+.theme-menu[hidden] { display: none; }
+@keyframes theme-menu-in {
+  from { opacity: 0; transform: translateY(-5px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 主题项：选择器带 .theme-menu 前缀以压过 02-layout.css 的
+   `.topbar-tools button { height: 28px; padding: 0 10px }`
+   （面板在顶栏工具区内，会被那条通用规则命中导致文字叠行） */
+.theme-menu .theme-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: auto;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--txt-2);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s var(--ease), color 0.14s var(--ease);
+}
+.theme-menu .theme-item:hover {
+  background: var(--hover);
+  color: var(--txt);
+}
+.theme-menu .theme-item.is-on {
+  color: var(--txt);
+  background: var(--accent-soft);
+}
+
+.theme-menu .theme-item__icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--txt-3);
+}
+.theme-menu .theme-item__icon svg { width: 16px; height: 16px; }
+.theme-menu .theme-item:hover .theme-item__icon,
+.theme-menu .theme-item.is-on .theme-item__icon { color: var(--accent); }
+
+.theme-menu .theme-item__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.theme-menu .theme-item__text b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: inherit;
+}
+.theme-menu .theme-item__text small {
+  font-size: 10.5px;
+  color: var(--txt-3);
+}
+
+/* 色板预览：底色 / 面色 / 主色 */
+.theme-menu .theme-item__sw {
+  display: flex;
+  margin-left: auto;
+  flex: none;
+}
+.theme-menu .theme-item__sw i {
+  width: 11px;
+  height: 11px;
+  margin-left: -3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+.theme-menu .theme-item__sw i:first-child { margin-left: 0; }
+
+.theme-menu .theme-item__check {
+  width: 13px;
+  flex: none;
+  color: var(--accent);
+  font-size: 12px;
+  text-align: right;
+  opacity: 0;
+}
+.theme-menu .theme-item.is-on .theme-item__check { opacity: 1; }
+
+/* 窄屏：面板贴右对齐，避免超出视口 */
+@media (max-width: 560px) {
+  .theme-menu { right: -4px; width: 224px; }
+}

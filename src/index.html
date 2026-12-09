@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="纺车工 · Spoolman 3D 打印耗材管理仪表盘：库存、AMS 托盘、消耗统计与打印历史">
+  <title>纺车工 Spoolman · 3D 打印耗材管理</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+  <!-- 主题：提前应用本地保存的选择，避免首屏换肤闪烁 -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('spoolman_dash_theme');
+        if (t) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { /* 隐私模式下忽略 */ }
+    })();
+  </script>
+
+  <!-- 样式分层：令牌 → 布局 → 视图 → 反馈，按层叠顺序引入 -->
+  <link rel="stylesheet" href="css/01-tokens.css">
+  <link rel="stylesheet" href="css/02-layout.css">
+  <link rel="stylesheet" href="css/03-overview.css">
+  <link rel="stylesheet" href="css/04-trays.css">
+  <link rel="stylesheet" href="css/05-controls.css">
+  <link rel="stylesheet" href="css/06-consumption.css">
+  <link rel="stylesheet" href="css/07-inventory.css">
+  <link rel="stylesheet" href="css/08-feedback.css">
+  <link rel="stylesheet" href="css/09-palette.css">
+  <link rel="stylesheet" href="css/10-modals.css">
+  <link rel="stylesheet" href="css/11-responsive.css">
+  <link rel="stylesheet" href="css/12-history.css">
+  <link rel="stylesheet" href="css/13-theme.css">
+  <link rel="stylesheet" href="css/14-pager.css">
+</head>
+
+<body>
+<div class="app">
+
+  <!-- ═══════════ 顶栏 ═══════════ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="brand-text">
+        <h1>纺车工</h1>
+        <p class="brand-sub">3D 打印耗材管理 <span class="dot-sep">·</span> <span id="sysStatus" class="sys-status">连接中…</span></p>
+      </div>
+    </div>
+
+    <!-- 一级导航：胶囊轨道 + 滑动指示器（CSS Anchor Positioning） -->
+    <div class="topnav pillnav" id="topnav">
+      <nav class="topnav-track pillnav-track" aria-label="主导航">
+        <a href="#/overview" data-view="overview" class="active">总览</a>
+        <a href="#/trays" data-view="trays">托盘</a>
+        <a href="#/consumption" data-view="consumption">消耗</a>
+        <a href="#/inventory" data-view="inventory">库存</a>
+        <a href="#/history" data-view="history">历史</a>
+      </nav>
+    </div>
+
+    <div class="topbar-tools">
+      <!-- 全局打印状态：任何页面都能看到，点击回到总览 -->
+      <button type="button" class="print-pill" id="printPill" hidden title="查看当前打印">
+        <span class="pp-dot" aria-hidden="true"></span>
+        <span class="pp-text"><span class="pp-label">打印中</span> <span id="printPillNum">—</span></span>
+      </button>
+
+      <button type="button" class="nav-cam" id="camBtn" title="扫码绑定耗材">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/>
+          <circle cx="12" cy="12" r="3.4"/>
+        </svg>
+        <span>相机</span>
+      </button>
+
+      <!-- 主题切换：三横杠按钮，点击展开四套主题
+           From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/nasty-moose-44
+           MIT License, Copyright (c) vinodjangid07 (Vinod Jangid) -->
+      <div class="theme-picker">
+        <button type="button" class="theme-btn" id="themeBtn" aria-haspopup="true" aria-expanded="false" aria-label="切换主题" title="主题">
+          <span class="theme-btn__bar theme-btn__bar--1" aria-hidden="true"></span>
+          <span class="theme-btn__bar theme-btn__bar--2" aria-hidden="true"></span>
+          <span class="theme-btn__bar theme-btn__bar--1" aria-hidden="true"></span>
+        </button>
+        <div class="theme-menu" id="themeMenu" role="menu" aria-label="主题选择" hidden></div>
+      </div>
+
+      <a class="nav-legacy" href="/app/" target="_blank" rel="noopener" title="打开经典页面（原始界面）">经典页</a>
+
+      <!-- Spoolman 原生界面：直连 7912 端口，地址由 main.js 按当前访问主机动态生成 -->
+      <a class="nav-ext" id="spoolmanLink" href="http://192.168.31.5:7912/" target="_blank" rel="noopener" title="打开 Spoolman 原生界面（端口 7912）">原生页</a>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ═══════════════════════════════════════════
+         一级页面：总览
+         ═══════════════════════════════════════════ -->
+    <section class="view" id="view-overview" data-view="overview" hidden>
+      <!-- ═══ 标题区 ═══ -->
+      <header class="ov-hero">
+        <div class="ov-hero__text">
+          <h1 class="ov-hero__title">耗材总览</h1>
+          <p class="ov-hero__sub">实时掌握耗材库存、打印任务与材料消耗</p>
+        </div>
+        <div class="ov-hero__side">
+          <span class="conn-chip" id="ovConn" role="status">
+            <i class="conn-dot" aria-hidden="true"></i><span id="ovConnText">Spoolman 连接中…</span>
+          </span>
+          <span class="ov-hero__sync" id="ovSync">等待同步</span>
+        </div>
+      </header>
+
+      <!-- ═══ 核心数据指标 ═══ -->
+      <section class="ov-metrics" id="statGrid" aria-label="核心数据指标"></section>
+
+      <!-- ═══ 当前打印任务 ═══ -->
+      <section class="ov-block ov-print" id="printLive" hidden aria-label="当前打印">
+        <div class="ov-block-head">
+          <h2>当前打印任务</h2>
+          <p class="ov-block-desc" id="printDesc">实时读取 Home Assistant 打印状态</p>
+        </div>
+        <div class="print-card" id="printCard"></div>
+      </section>
+
+      <!-- ═══ 库存数据可视化 ═══ -->
+      <section class="ov-block ov-viz" aria-label="库存数据可视化">
+        <div class="ov-block-head">
+          <h2>库存分布</h2>
+          <p class="ov-block-desc">按 Spoolman 实时剩余重量统计</p>
+          <a class="ov-link" href="#/inventory/list">库存明细</a>
+        </div>
+        <div class="ov-viz-grid">
+          <div class="ov-viz-cell">
+            <div class="ov-cell-head"><span class="ov-cell-title">材料构成</span><span class="ov-cell-note">按剩余重量</span></div>
+            <div class="ov-donut" id="ovDonut"></div>
+          </div>
+          <div class="ov-viz-cell">
+            <div class="ov-cell-head"><span class="ov-cell-title">材料库存重量</span><span class="ov-cell-note">点击进入库存</span></div>
+            <div class="ov-mat-list" id="ovMatList"></div>
+          </div>
+          <div class="ov-viz-cell">
+            <div class="ov-cell-head"><span class="ov-cell-title">颜色分布</span><span class="ov-cell-note">真实 HEX</span></div>
+            <div class="ov-color-list" id="ovColorList"></div>
+          </div>
+          <div class="ov-viz-cell">
+            <div class="ov-cell-head"><span class="ov-cell-title">库存余量</span><span class="ov-cell-note">按剩余比例</span></div>
+            <div class="ov-low-list" id="ovLowList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 库存预警 + 槽位用料 + 最近活动 ═══ -->
+      <section class="ov-block ov-bottom">
+        <div class="ov-col">
+          <div class="ov-panel">
+            <div class="ov-panel-head">
+              <h3>库存预警</h3>
+              <span id="alertCount"></span>
+              <a class="ov-link" href="#/inventory/list">库存</a>
+            </div>
+            <div class="alert-list" id="alertList"></div>
+          </div>
+
+          <div class="ov-panel">
+            <div class="ov-panel-head">
+              <h3>设备槽位用料</h3>
+              <span>Home Assistant AMS</span>
+              <a class="ov-link" href="#/trays">托盘</a>
+            </div>
+            <div class="ov-slot-list" id="ovSlotList"></div>
+          </div>
+        </div>
+
+        <div class="ov-panel">
+          <div class="ov-panel-head">
+            <h3>最近活动</h3>
+            <span>来自 Spoolman 真实记录</span>
+          </div>
+          <div class="activity-list" id="activityList"></div>
+          <div class="pager act-pager" id="activityPager" role="navigation" aria-label="最近活动分页"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         一级页面：托盘
+         ═══════════════════════════════════════════ -->
+    <section class="view" id="view-trays" data-view="trays" hidden>
+      <section class="section">
+        <div class="section-head">
+          <h2>设备托盘</h2>
+          <p class="section-desc" id="trayDesc">读取 Home Assistant 中的 AMS 内部状态</p>
+        </div>
+        <div id="amsPanel"></div>
+      </section>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         一级页面：消耗
+         ═══════════════════════════════════════════ -->
+    <section class="view" id="view-consumption" data-view="consumption" hidden>
+      <section class="section">
+        <div class="section-head">
+          <h2>物资消耗</h2>
+          <div class="range-switch" id="rangeSwitch" role="group" aria-label="时间范围">
+            <button type="button" data-range="7" class="active">近 7 天</button>
+            <button type="button" data-range="30">近 30 天</button>
+            <button type="button" data-range="90">近 90 天</button>
+            <button type="button" data-range="0">全部</button>
+          </div>
+        </div>
+
+        <div class="consume-grid">
+          <div class="analysis-cell">
+            <div class="analysis-cell-head">
+              <h3>消耗量（按料卷）</h3>
+              <span>累计已用重量</span>
+            </div>
+            <div class="trend-wrap">
+              <canvas id="chartUsage" aria-label="按料卷的累计已用重量柱状图" role="img"></canvas>
+              <div class="chart-empty" id="usageEmpty"></div>
+            </div>
+            <p class="panel-foot" id="usageFoot"></p>
+          </div>
+
+          <div class="analysis-cell">
+            <div class="analysis-cell-head">
+              <h3>消耗记录</h3>
+              <span>Spoolman 真实使用记录</span>
+            </div>
+            <div class="usage-list" id="usageList"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         一级页面：库存（二级：清单 / 材料 / 品牌 / 颜色）
+         ═══════════════════════════════════════════ -->
+    <section class="view" id="view-inventory" data-view="inventory" hidden>
+      <section class="section">
+        <div class="section-head">
+          <h2>库存管理</h2>
+          <p class="section-desc" id="stockDesc">Spoolman 全部在库耗材</p>
+        </div>
+
+        <!-- 二级导航 -->
+        <div class="subnav pillnav" id="stockSubnav">
+          <div class="pillnav-track" role="tablist" aria-label="库存视图切换">
+            <button type="button" role="tab" data-sub="list" class="active" aria-selected="true">全部耗材</button>
+            <button type="button" role="tab" data-sub="material" aria-selected="false">材料分布</button>
+            <button type="button" role="tab" data-sub="brand" aria-selected="false">品牌分布</button>
+            <button type="button" role="tab" data-sub="color" aria-selected="false">颜色分布</button>
+          </div>
+        </div>
+
+        <!-- 二级面板 -->
+        <div class="subpanel" data-sub="list" role="tabpanel">
+          <div class="color-grid" id="stockGrid"></div>
+        </div>
+
+        <div class="subpanel" data-sub="material" role="tabpanel" hidden>
+          <div class="analysis-cell">
+            <div class="analysis-cell-head">
+              <h3>材料类型分布</h3>
+              <span>按库存重量</span>
+            </div>
+            <div class="mat-bars" id="materialBars"></div>
+          </div>
+        </div>
+
+        <div class="subpanel" data-sub="brand" role="tabpanel" hidden>
+          <div class="analysis-cell">
+            <div class="analysis-cell-head">
+              <h3>耗材品牌分布</h3>
+              <span>按库存重量 · 点击查看</span>
+            </div>
+            <div class="brand-bars" id="brandBars"></div>
+            <div class="brand-detail" id="brandDetail" hidden></div>
+          </div>
+        </div>
+
+        <div class="subpanel" data-sub="color" role="tabpanel" hidden>
+          <div class="analysis-cell">
+            <div class="analysis-cell-head">
+              <h3>耗材颜色</h3>
+              <span>真实 HEX 色值</span>
+            </div>
+            <div class="color-grid" id="colorGrid"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         一级页面：历史（二级：打印记录 / 汇总统计）
+         ═══════════════════════════════════════════ -->
+    <section class="view" id="view-history" data-view="history" hidden>
+      <section class="section">
+        <div class="section-head">
+          <h2>打印历史</h2>
+          <p class="section-desc" id="histDesc">每次打印的模型、时间、重量记录</p>
+        </div>
+
+        <!-- 二级导航 -->
+        <div class="subnav pillnav" id="histSubnav">
+          <div class="pillnav-track" role="tablist" aria-label="历史视图切换">
+            <button type="button" role="tab" data-sub="list" class="active" aria-selected="true">打印记录</button>
+            <button type="button" role="tab" data-sub="stats" aria-selected="false">汇总统计</button>
+          </div>
+        </div>
+
+        <!-- 筛选条 -->
+        <div class="hist-filter" id="histFilter">
+          <div class="hf-search">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <input type="search" id="histQ" placeholder="搜索模型名…" aria-label="按模型名搜索" autocomplete="off">
+          </div>
+          <div class="hf-ranges" id="histRanges" role="group" aria-label="时间范围">
+            <button type="button" data-days="7">7 天</button>
+            <button type="button" data-days="30" class="active">30 天</button>
+            <button type="button" data-days="90">90 天</button>
+            <button type="button" data-days="0">全部</button>
+          </div>
+          <select id="histStatus" class="hf-select" aria-label="状态筛选">
+            <option value="">全部状态</option>
+            <option value="completed">已完成</option>
+            <option value="running">进行中</option>
+            <option value="failed">失败</option>
+            <option value="cancelled">已取消</option>
+            <option value="interrupted">中断</option>
+          </select>
+        </div>
+
+        <!-- 二级面板：记录列表 -->
+        <div class="subpanel" data-sub="list" role="tabpanel">
+          <div class="hist-summary" id="histSummary"></div>
+          <div class="hist-table" id="histTable" role="table" aria-label="打印记录列表"></div>
+          <div class="pager hist-pager" id="histPager" role="navigation" aria-label="打印记录分页"></div>
+        </div>
+
+        <!-- 二级面板：汇总统计 -->
+        <div class="subpanel" data-sub="stats" role="tabpanel" hidden>
+          <div class="hist-stats" id="histStats"></div>
+        </div>
+      </section>
+    </section>
+
+  </main>
+
+  <!-- ═══════════ 页脚 ═══════════ -->
+  <footer class="footer">
+    <div class="footer-meta">
+      <span id="footStatus">—</span>
+      <span class="dot-sep">·</span>
+      <span>数据来源：Spoolman API + Spoolman Updater + Home Assistant</span>
+    </div>
+
+    <!-- From Uiverse.io by chase2k25 - https://uiverse.io/chase2k25/witty-squid-83
+         MIT License, Copyright (c) Cobp (Fabio Cobb), chase2k25 (chandu.exe) -->
+    <div class="pal-wrap" id="palette">
+      <span class="pal-label">点击色块复制色值</span>
+      <div class="pal-panel">
+        <div class="pal-items" id="palItems"></div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ═══════════ 耗材用量补记弹窗 ═══════════ -->
+<div class="modal" id="logModal" role="dialog" aria-modal="true" aria-labelledby="logModalTitle" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <header class="modal-head">
+      <h3 id="logModalTitle">补记本次消耗</h3>
+      <button type="button" class="modal-close" data-close aria-label="关闭">✕</button>
+    </header>
+    <div class="log-body">
+      <div class="log-row">
+        <span class="log-label">打印任务</span>
+        <span class="log-val" id="logTask">—</span>
+      </div>
+      <div class="log-row">
+        <span class="log-label">目标料卷</span>
+        <select class="sel log-sel" id="logSpoolSel" aria-label="目标料卷"></select>
+      </div>
+      <div class="log-row">
+        <span class="log-label">该料卷当前已用</span>
+        <span class="log-val num" id="logBefore">—</span>
+      </div>
+      <div class="log-row">
+        <span class="log-label">本任务该槽位用量</span>
+        <span class="log-val num" id="logTotal">—</span>
+      </div>
+      <div class="log-row">
+        <span class="log-label">按当前进度折算</span>
+        <span class="log-val num" id="logSuggest">—</span>
+      </div>
+      <label class="log-field">
+        <span>写入已用重量增量（g）</span>
+        <input type="number" id="logInput" min="0" step="0.1" inputmode="decimal" autocomplete="off">
+      </label>
+      <p class="log-hint" id="logHint">
+        Spoolman 的 use 接口按增量累加，此处填本次实际消耗量并累加到该料卷的已用重量上。
+      </p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="button" class="btn btn-primary" id="logSubmit">确认写入</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 扫码弹窗 ═══════════ -->
+<div class="modal" id="scanModal" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <header class="modal-head">
+      <h3 id="scanModalTitle">扫码绑定耗材</h3>
+      <button type="button" class="modal-close" data-close aria-label="关闭">✕</button>
+    </header>
+    <div class="scan-stage">
+      <video id="scanVideo" playsinline muted></video>
+      <div class="scan-frame"></div>
+      <p class="scan-hint" id="scanHint">将二维码对准取景框</p>
+    </div>
+    <div class="modal-foot">
+      <select id="scanTarget" class="sel" aria-label="绑定目标槽位"></select>
+      <button type="button" class="btn btn-primary" id="scanStart">开启摄像头</button>
+    </div>
+    <div class="scan-result" id="scanResult" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- ═══════════ 模板：页脚色板色块 ═══════════ -->
+<template id="tplPaletteItem">
+  <button type="button" class="pal-item"></button>
+</template>
+
+<script src="vendor/chart.umd.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

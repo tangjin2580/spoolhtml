@@ -1,0 +1,343 @@
+/* ===========================================================
+   设计令牌与基础样式
+   ===========================================================
+   纺车工 Spoolman · 3D 打印耗材管理
+   设计语言：Modern Industrial SaaS × 3D Printing Studio
+   原则：少装饰，多真实数据；层次靠留白与分割线，不靠堆边框；
+        耗材原色是页面里唯一「丰富」的颜色来源。
+
+   主题架构（参考 CodePen「Variable Themes」ryanparag/qBJOQWZ）：
+   语义令牌只写一份，四套主题各自覆盖同名令牌；
+   切换主题 = 改 <html data-theme="…">，其余样式零改动。
+
+   品牌色：克制的暖橙（--accent），四套主题共用同一色相家族，
+   仅按底色明度调整饱和度，保证换肤后仍然是一套产品。
+   =========================================================== */
+
+:root {
+  /* ── 与主题无关的量 ── */
+  --r-xl: 16px;
+  --r-lg: 12px;
+  --r-md: 8px;
+  --r-sm: 6px;
+  --r-xs: 4px;
+
+  --gap: 20px;
+  --pad: 26px;
+
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --theme-ease: 280ms;
+
+  /* 摄像头画面底色：任何主题下都保持深色 */
+  --scan-stage: #080B0F;
+}
+
+/* ═══════════════════════════════════════════
+   昼白（默认）—— 现代浅色
+   柔和浅灰底 + 纯白卡片 + 深石墨文字 + 暖橙强调
+   ═══════════════════════════════════════════ */
+:root,
+[data-theme="light"] {
+  --bg: #F1F3F7;
+  --bg-soft: #E8ECF2;
+  --surface: #FFFFFF;
+  --surface-2: #F7F9FC;
+  --surface-3: #EDF1F6;
+
+  --line: rgba(19, 32, 56, 0.10);
+  --line-strong: rgba(19, 32, 56, 0.18);
+
+  --txt: #16202F;
+  --txt-2: #56637A;
+  --txt-3: #78849A;
+
+  /* 品牌暖橙：实心填充用，文字压在橙底上为白字（对比 4.5:1） */
+  --accent: #C2551B;
+  --accent-text: #A34612;          /* 小号文字用的深一档橙 */
+  --accent-soft: rgba(194, 85, 27, 0.10);
+  --accent-line: rgba(194, 85, 27, 0.26);
+  --accent-ink: #FFFFFF;
+  --accent-blob: rgba(194, 85, 27, 0.10);
+  --accent-strong: #A8460F;
+  --glass-sheen: rgba(19, 32, 56, 0.05);
+
+  --ok: #1B7F53;
+  --ok-soft: rgba(27, 127, 83, 0.10);
+  --warn: #8F5D0D;
+  --warn-soft: rgba(143, 93, 13, 0.11);
+  --danger: #BE3A32;
+  --danger-soft: rgba(190, 58, 50, 0.10);
+  --info: #2C6BB3;
+  --info-soft: rgba(44, 107, 179, 0.10);
+
+  /* 通用悬停 / 选中底：浅色下用黑 */
+  --hover: rgba(19, 32, 56, 0.042);
+  --hover-2: rgba(19, 32, 56, 0.075);
+  --track: rgba(19, 32, 56, 0.055);
+
+  --topbar-bg: rgba(255, 255, 255, 0.86);
+  --overlay: rgba(18, 28, 48, 0.38);
+
+  --shadow-pop: 0 12px 30px rgba(19, 32, 56, 0.12);
+  --shadow-modal: 0 24px 60px rgba(19, 32, 56, 0.18);
+  --shadow-card: 0 1px 2px rgba(19, 32, 56, 0.05);
+  --shadow-raise: 0 2px 10px rgba(19, 32, 56, 0.07);
+
+  --chart-grid: rgba(19, 32, 56, 0.08);
+  --chart-tick: #78849A;
+  --chart-tip-bg: rgba(22, 32, 47, 0.95);
+  --chart-tip-line: rgba(255, 255, 255, 0.16);
+  --chart-tip-title: #FFFFFF;
+
+  --pal-panel: rgba(255, 255, 255, 0.62);
+  --pal-tip: rgba(22, 32, 47, 0.9);
+
+  --scroll-thumb: rgba(19, 32, 56, 0.22);
+  --bg-glow: rgba(194, 85, 27, 0.035);
+}
+
+/* ═══════════════════════════════════════════
+   深夜
+   ═══════════════════════════════════════════ */
+[data-theme="dark"] {
+  --bg: #0E1116;
+  --bg-soft: #12161C;
+  --surface: #161B23;
+  --surface-2: #1C222B;
+  --surface-3: #222933;
+
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.13);
+
+  --txt: #E5E9F0;
+  --txt-2: #8B95A6;
+  --txt-3: #6B7484;
+
+  --accent: #F08A4B;
+  --accent-text: #F5A268;
+  --accent-soft: rgba(240, 138, 75, 0.14);
+  --accent-line: rgba(240, 138, 75, 0.30);
+  --accent-ink: #17120D;
+  --accent-blob: rgba(240, 138, 75, 0.15);
+  --accent-strong: #F7A271;
+  --glass-sheen: rgba(255, 255, 255, 0.07);
+
+  --ok: #4CC08A;
+  --ok-soft: rgba(76, 192, 138, 0.13);
+  --warn: #E0AC4E;
+  --warn-soft: rgba(224, 172, 78, 0.13);
+  --danger: #E57F72;
+  --danger-soft: rgba(229, 127, 114, 0.13);
+  --info: #6E9BD4;
+  --info-soft: rgba(110, 155, 212, 0.13);
+
+  --hover: rgba(255, 255, 255, 0.045);
+  --hover-2: rgba(255, 255, 255, 0.078);
+  --track: rgba(255, 255, 255, 0.03);
+
+  --topbar-bg: rgba(14, 17, 22, 0.88);
+  --overlay: rgba(6, 8, 11, 0.72);
+
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-raise: 0 2px 12px rgba(0, 0, 0, 0.38);
+
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-tick: #8B95A6;
+  --chart-tip-bg: rgba(28, 34, 43, 0.96);
+  --chart-tip-line: rgba(255, 255, 255, 0.10);
+  --chart-tip-title: #E5E9F0;
+
+  --pal-panel: rgba(28, 34, 43, 0.55);
+  --pal-tip: rgba(22, 27, 35, 0.92);
+
+  --scroll-thumb: rgba(255, 255, 255, 0.16);
+  --bg-glow: rgba(240, 138, 75, 0.05);
+}
+
+/* ═══════════════════════════════════════════
+   日落（暖调深色）
+   ═══════════════════════════════════════════ */
+[data-theme="sunset"] {
+  --bg: #161A17;
+  --bg-soft: #1A201C;
+  --surface: #212723;
+  --surface-2: #28312B;
+  --surface-3: #303A32;
+
+  --line: rgba(236, 210, 197, 0.09);
+  --line-strong: rgba(236, 210, 197, 0.16);
+
+  --txt: #ECD2C5;
+  --txt-2: #B6A491;
+  --txt-3: #8A7A6B;
+
+  --accent: #E08B52;
+  --accent-text: #E8A272;
+  --accent-soft: rgba(224, 139, 82, 0.15);
+  --accent-line: rgba(224, 139, 82, 0.30);
+  --accent-ink: #1A120C;
+  --accent-blob: rgba(224, 139, 82, 0.16);
+  --accent-strong: #EDA070;
+  --glass-sheen: rgba(236, 210, 197, 0.08);
+
+  --ok: #6FC49A;
+  --ok-soft: rgba(111, 196, 154, 0.13);
+  --warn: #DDA94B;
+  --warn-soft: rgba(221, 169, 75, 0.13);
+  --danger: #D97C6E;
+  --danger-soft: rgba(217, 124, 110, 0.13);
+  --info: #8FB6C9;
+  --info-soft: rgba(143, 182, 201, 0.13);
+
+  --hover: rgba(236, 210, 197, 0.06);
+  --hover-2: rgba(236, 210, 197, 0.098);
+  --track: rgba(236, 210, 197, 0.035);
+
+  --topbar-bg: rgba(22, 26, 23, 0.88);
+  --overlay: rgba(10, 13, 11, 0.72);
+
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.52);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-raise: 0 2px 12px rgba(0, 0, 0, 0.34);
+
+  --chart-grid: rgba(236, 210, 197, 0.07);
+  --chart-tick: #B6A491;
+  --chart-tip-bg: rgba(40, 49, 43, 0.96);
+  --chart-tip-line: rgba(236, 210, 197, 0.12);
+  --chart-tip-title: #ECD2C5;
+
+  --pal-panel: rgba(40, 49, 43, 0.55);
+  --pal-tip: rgba(31, 38, 33, 0.92);
+
+  --scroll-thumb: rgba(236, 210, 197, 0.16);
+  --bg-glow: rgba(224, 139, 82, 0.05);
+}
+
+/* ═══════════════════════════════════════════
+   晨曦（浅暖）
+   ═══════════════════════════════════════════ */
+[data-theme="sunrise"] {
+  --bg: #F2E7E0;
+  --bg-soft: #EDE0D8;
+  --surface: #FBF4EF;
+  --surface-2: #FFFBF8;
+  --surface-3: #FFFFFF;
+
+  --line: rgba(79, 39, 51, 0.11);
+  --line-strong: rgba(79, 39, 51, 0.19);
+
+  --txt: #4F2733;
+  --txt-2: #6E5A50;
+  --txt-3: #8E7568;
+
+  --accent: #B4511C;
+  --accent-text: #994415;
+  --accent-soft: rgba(180, 81, 28, 0.11);
+  --accent-line: rgba(180, 81, 28, 0.25);
+  --accent-ink: #FFF7F2;
+  --accent-blob: rgba(180, 81, 28, 0.12);
+  --accent-strong: #9C4416;
+  --glass-sheen: rgba(79, 39, 51, 0.06);
+
+  --ok: #2C7A55;
+  --ok-soft: rgba(44, 122, 85, 0.11);
+  --warn: #8C5D12;
+  --warn-soft: rgba(140, 93, 18, 0.12);
+  --danger: #B23B33;
+  --danger-soft: rgba(178, 59, 51, 0.11);
+  --info: #40648F;
+  --info-soft: rgba(64, 100, 143, 0.11);
+
+  --hover: rgba(79, 39, 51, 0.045);
+  --hover-2: rgba(79, 39, 51, 0.075);
+  --track: rgba(79, 39, 51, 0.035);
+
+  --topbar-bg: rgba(251, 244, 239, 0.86);
+  --overlay: rgba(58, 30, 38, 0.42);
+
+  --shadow-pop: 0 12px 30px rgba(79, 39, 51, 0.13);
+  --shadow-modal: 0 24px 60px rgba(79, 39, 51, 0.2);
+  --shadow-card: 0 1px 2px rgba(79, 39, 51, 0.07);
+  --shadow-raise: 0 2px 10px rgba(79, 39, 51, 0.10);
+
+  --chart-grid: rgba(79, 39, 51, 0.08);
+  --chart-tick: #6E5A50;
+  --chart-tip-bg: rgba(79, 39, 51, 0.94);
+  --chart-tip-line: rgba(251, 244, 239, 0.18);
+  --chart-tip-title: #FBF4EF;
+
+  --pal-panel: rgba(255, 252, 250, 0.6);
+  --pal-tip: rgba(79, 39, 51, 0.92);
+
+  --scroll-thumb: rgba(79, 39, 51, 0.2);
+  --bg-glow: rgba(180, 81, 28, 0.045);
+}
+
+/* ===========================================================
+   基础样式
+   =========================================================== */
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--txt);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Inter, Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* 换肤时颜色平滑过渡，避免闪变 */
+  transition: background-color var(--theme-ease) var(--ease),
+              color var(--theme-ease) var(--ease);
+}
+
+/* 页面顶部一层极淡光晕，给底色一点纵深 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 520px;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(72% 100% at 50% 0%, var(--bg-glow), transparent 70%);
+}
+/* 内容压在光晕之上 */
+.app { position: relative; z-index: 1; }
+
+/* 数字统一等宽对齐 */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+::selection { background: var(--accent-soft); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+/* 滚动条跟随主题 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}

@@ -1,0 +1,224 @@
+/* ===========================================================
+   页脚色板卡片
+   =========================================================== */
+
+/* ===========================================================
+   页脚色板卡片
+   From Uiverse.io by chase2k25 - https://uiverse.io/chase2k25/witty-squid-83
+   MIT License, Copyright (c) Cobp (Fabio Cobb), chase2k25 (chandu.exe)
+   =========================================================== */
+
+/* 组件原样依赖 Bangers 漫画字体；自托管 latin 子集，避免局域网环境依赖外网 CDN */
+@font-face {
+  font-family: "Bangers";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/bangers-latin.woff2") format("woff2");
+}
+
+.pal-wrap {
+  --pal-size: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* 说明文字用仪表盘正文字体（Bangers 无中文字形） */
+.pal-label {
+  font-size: 11px;
+  color: var(--txt-3);
+  white-space: nowrap;
+}
+
+/* 面板底色改为磨砂玻璃：原组件是纯白面板，放在暗色页面里过于刺眼。
+   磨砂写法沿用顶栏的约定（半透明底色 + saturate/blur），
+   黑色硬边框与黑色硬阴影在暗背景上不可见，改为浅色描边 + 柔和投影。
+   叠一层 SVG 噪点模拟磨砂颗粒，再加顶部反光，做出玻璃质感。 */
+.pal-panel {
+  position: relative;
+  background:
+    /* 细微噪点：磨砂颗粒 */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"),
+    /* 玻璃反光：左上略亮 */
+    linear-gradient(145deg, var(--hover-2) 0%, rgba(255, 255, 255, 0) 46%),
+    var(--pal-panel);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
+  border: 1px solid var(--line-strong);
+  padding: 1.2rem;
+  border-radius: 8px;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.42),
+    /* 顶部内高光，玻璃边缘的亮线 */
+    inset 0 1px 0 var(--hover-2);
+}
+
+/* 不支持 backdrop-filter 时退回不透明底色，避免文字与色块对比不足 */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .pal-panel { background: var(--surface-2); }
+}
+
+.pal-items {
+  display: flex;
+  transform-style: preserve-3d;
+  transform: perspective(1000px);
+}
+
+.pal-item {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--pal-size);
+  height: calc(var(--pal-size) + 8px);
+  border: none;
+  outline: none;
+  margin: -4px;
+  background-color: transparent;
+  transition: 300ms ease-out;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pal-item::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  width: var(--pal-size);
+  height: var(--pal-size);
+  background-color: var(--color);
+  border-radius: 6px;
+  /* 保留纯黑描边：色块之间靠它分隔（相邻块 margin:-4px 会重叠），
+     去掉后相邻色块会粘连成一团。纯黑压在磨砂玻璃上依然清晰。 */
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  transition: 300ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.pal-item::before {
+  position: absolute;
+  content: attr(data-color);
+  left: 50%;
+  bottom: calc(var(--pal-size) + 20px);
+  font-family: "Bangers", "Impact", "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+  line-height: 1;
+  padding: 6px 10px;
+  /* 浮层同样改为磨砂玻璃：原组件是米黄底黑框，放在暗色面板上过于跳脱 */
+  background: var(--pal-tip);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  backdrop-filter: saturate(160%) blur(12px);
+  color: var(--txt);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: bottom center;
+  transition:
+    all 300ms cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    opacity 300ms ease-out,
+    visibility 300ms ease-out;
+  transform: translateX(-50%) scale(0.5) translateY(10px);
+  white-space: nowrap;
+}
+
+.pal-item:hover {
+  transform: scale(1.5) translateY(-5px);
+  z-index: 99999;
+}
+
+/* 原组件用 outline:none 隐藏焦点框；这里为键盘用户补回焦点提示，
+   与仪表盘全局 :focus-visible 规则保持一致 */
+.pal-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pal-item:hover::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) scale(1) translateY(0);
+}
+
+.pal-item:active::after {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 rgba(0, 0, 0, 0.42);
+}
+
+.pal-item:focus::before {
+  content: "COPIED!";
+  opacity: 1;
+  visibility: visible;
+  /* 复制成功的强调色，与仪表盘 --accent 呼应 */
+  background: var(--accent-soft);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  backdrop-filter: saturate(160%) blur(12px);
+  border-color: var(--accent-line);
+  color: var(--accent);
+  transform: translateX(-50%) scale(1) translateY(0);
+}
+
+.pal-item:hover + * {
+  transform: scale(1.3) translateY(-3px);
+  z-index: 9999;
+}
+
+.pal-item:hover + * + * {
+  transform: scale(1.15);
+  z-index: 999;
+}
+
+.pal-item:has(+ *:hover) {
+  transform: scale(1.3) translateY(-3px);
+  z-index: 9999;
+}
+
+.pal-item:has(+ * + *:hover) {
+  transform: scale(1.15);
+  z-index: 999;
+}
+
+@media (max-width: 900px) {
+  .pal-wrap { --pal-size: 32px; }
+  .pal-panel { padding: 0.9rem; }
+  .pal-item::before { font-size: 14px; }
+}
+
+@media (max-width: 560px) {
+  .pal-wrap { --pal-size: 24px; width: 100%; }
+  .pal-panel { padding: 0.7rem; }
+  .pal-item::before { font-size: 12px; padding: 5px 7px; }
+  .pal-label { display: none; }
+}
+
+/* ===========================================================
+   复制提示浮层
+   =========================================================== */
+.copy-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 200;
+  transform: translate(-50%, 12px);
+  padding: 8px 15px;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-pop);
+  color: var(--txt);
+  font-size: 12.5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.copy-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+

@@ -1,0 +1,94 @@
+/* ===========================================================
+   响应式适配
+   =========================================================== */
+
+/* ===========================================================
+   响应式
+   =========================================================== */
+@media (max-width: 1024px) {
+  :root { --pad: 20px; --gap: 20px; }
+  .brand-sub { display: none; }
+  /* 总览：指标卡改 3 + 2 均衡排布，库存分布两列、底部两栏改单列 */
+  .ov-metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ov-card--count { grid-column: span 2; }
+  .ov-card--weight { grid-column: span 2; }
+  .ov-card--usable { grid-column: span 2; }
+  .ov-card--tray { grid-column: span 3; }
+  .ov-card--low { grid-column: span 3; }
+  .ov-viz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ov-bottom { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 860px) {
+  :root { --pad: 16px; }
+  .topbar { height: auto; min-height: 50px; padding: 8px var(--pad); flex-wrap: wrap; }
+  /* 一级导航：窄屏铺满胶囊轨道，导航项均分 */
+  .topnav {
+    --nav-item-h: 24px;
+    --nav-item-pad: 10px;
+    --nav-item-size: 12.5px;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .topnav::-webkit-scrollbar { display: none; }
+  .topnav-track { width: 100%; }
+  .topnav-track a { flex: 1 0 auto; justify-content: center; }
+  /* 二级导航：放不下时横向滚动，不撑破布局 */
+  .subnav { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .subnav::-webkit-scrollbar { display: none; }
+  .nav-legacy { margin-left: 2px; padding-left: 10px !important; }
+  .section { margin-top: 30px; }
+  .tray-main .tray-grid { --tray-cols: 3; }
+  /* 工具区：文字标签收起，只留图标 */
+  /* 顺序：品牌 + 工具区同占第一行，一级导航独占第二行，
+     避免窄屏下顶栏被撑成三行、白白吃掉可视高度 */
+  .brand { order: 1; }
+  .topbar-tools { order: 2; margin-left: auto; }
+  .topnav { order: 3; width: 100%; }
+  .nav-cam { padding: 0 8px !important; }
+  .nav-cam span { display: none; }
+  .nav-legacy, .nav-ext { font-size: 12px; }
+  .view { padding-top: 18px; }
+  /* 总览：标题区收紧，打印卡两栏排布 */
+  .ov-hero { align-items: flex-start; gap: 12px; }
+  .ov-hero__title { font-size: 20px; }
+  .ov-hero__side { width: 100%; justify-content: space-between; }
+  .print-top { flex-wrap: wrap; }
+  .print-side { text-align: left; }
+  .ov-viz-grid { grid-template-columns: minmax(0, 1fr); }
+  .ov-ring { width: 132px; height: 132px; }
+  /* 总览：指标卡两列，低库存卡整行 */
+  .ov-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ov-card { grid-column: span 1 !important; }
+  .ov-card--low { grid-column: span 2 !important; }
+}
+
+@media (max-width: 560px) {
+  .tray-grid { --tray-cols: 1; }
+  .color-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+  /* 窄屏下打印徽标只留圆点 + 百分比 */
+  .print-pill { padding: 0 7px !important; }
+  .pp-text { font-size: 11px !important; }
+  .pp-label { display: none; }
+  .subnav button { padding: 0 9px; font-size: 12px; }
+  /* 总览：指标卡单列，避免数字被挤成两行 */
+  .ov-metrics { grid-template-columns: minmax(0, 1fr); }
+  .ov-card { grid-column: span 1 !important; }
+  .ov-card__value { font-size: 26px; }
+  .ov-block { margin-top: 22px; }
+  .print-card { padding: 15px 15px 14px; }
+  .print-task { font-size: 15px; }
+  .print-pct { font-size: 26px; }
+  .print-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fil-item { width: 100%; justify-content: flex-start; }
+  .ov-panel { padding: 13px 14px 12px; }
+  .ov-low { grid-template-columns: 10px minmax(0, 1fr) 38px 30px; gap: 7px; }
+}
+
+/* 尊重系统的减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+

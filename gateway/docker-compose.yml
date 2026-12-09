@@ -1,0 +1,21 @@
+services:
+  spoolman-gateway:
+    image: nginx:alpine
+    container_name: spoolman-gateway
+    restart: unless-stopped
+    ports:
+      # 接管原 8088，外部访问地址保持不变
+      - "8088:80"
+    volumes:
+      - ./templates/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Shanghai
+    networks:
+      - spoolman-net
+
+networks:
+  spoolman-net:
+    external: true
+    name: spoolman-net

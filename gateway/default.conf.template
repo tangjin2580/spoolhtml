@@ -1,0 +1,144 @@
+# ===========================================================
+#  Spoolman Dashboard 网关
+#
+#  职责：
+#    1. 反向代理 spoolman-updater（/spools /trays /spools/tray /app 等路径原样透传）
+#    2. 提供 /ha-api/ 代理，把 Home Assistant 实体状态透出给浏览器
+#       - HA 长期令牌由服务端注入，浏览器永远拿不到凭据
+#       - 只开放只读查询（GET），不开放任何写操作
+#
+#  说明：
+#    ${HA_TOKEN} 由 nginx 官方镜像的 envsubst 机制在容器启动时替换，
+#    因此只把 HA_TOKEN 声明为环境变量即可，其它 nginx 变量 ($host 等) 不受影响。
+# ===========================================================
+
+# 上游：spoolman-updater 容器（同一 docker 网络内）
+upstream spoolman_updater {
+    server spoolman-updater:8080;
+    keepalive 8;
+}
+
+# 上游：Home Assistant
+upstream home_assistant {
+    server 192.168.31.251:8123;
+    keepalive 8;
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    # 跨域头（同源访问时无害，便于从其它端口/域名访问）
+    add_header Access-Control-Allow-Origin  "*"        always;
+    add_header Access-Control-Allow-Methods "GET, OPTIONS" always;
+    add_header Access-Control-Allow-Headers "Content-Type, Authorization" always;
+    add_header Access-Control-Max-Age       86400        always;
+
+    # ---------- 单个实体状态（按需精确拉取，负载最小） ----------
+    # /ha-api/state/sensor.xxx_ams_1_tray_1  ->  HA /api/states/sensor.xxx_ams_1_tray_1
+    location ~ ^/ha-api/state/(?<eid>[A-Za-z0-9_.]+)$ {
+        # 禁止非只读方法
+        if ($request_method != GET) { return 405; }
+
+        proxy_buffering off;
+        proxy_set_header Authorization "Bearer ${HA_TOKEN}";
+        proxy_pass http://home_assistant/api/states/$eid$is_args$args;
+        proxy_http_version 1.1;
+        proxy_set_header Host 192.168.31.251:8123;
+        proxy_set_header Connection "";
+        proxy_connect_timeout 5s;
+        proxy_read_timeout    20s;
+    }
+
+    # ---------- 全量实体状态（备用/诊断用） ----------
+    location = /ha-api/states {
+        if ($request_method != GET) { return 405; }
+
+        proxy_buffering off;
+        proxy_set_header Authorization "Bearer ${HA_TOKEN}";
+        proxy_pass http://home_assistant/api/states;
+        proxy_http_version 1.1;
+        proxy_set_header Host 192.168.31.251:8123;
+        proxy_set_header Connection "";
+        proxy_connect_timeout 5s;
+        proxy_read_timeout    20s;
+    }
+
+    # ---------- 页面与前端资源：禁止强缓存 ----------
+    # 这些文件会频繁更新，若被浏览器缓存会导致改了代码却看不到效果。
+    # no-cache 表示"可以缓存但每次必须回源校验"，配合 ETag/Last-Modified 走 304，
+    # 既保证及时性，又不会每次都传全量文件。
+    # 首页没有扩展名，需单独用 = / 精确匹配。
+    location = / {
+        proxy_pass http://spoolman_updater;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection        "";
+
+        add_header Cache-Control "no-cache, must-revalidate" always;
+        add_header Access-Control-Allow-Origin  "*"        always;
+        add_header Access-Control-Allow-Methods "GET, OPTIONS" always;
+        add_header Access-Control-Allow-Headers "Content-Type, Authorization" always;
+    }
+
+    location = /app/ {
+        proxy_pass http://spoolman_updater;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection        "";
+
+        add_header Cache-Control "no-cache, must-revalidate" always;
+        add_header Access-Control-Allow-Origin  "*"        always;
+        add_header Access-Control-Allow-Methods "GET, OPTIONS" always;
+        add_header Access-Control-Allow-Headers "Content-Type, Authorization" always;
+    }
+
+    location ~* \.(html|js|css|json|map)$ {
+        proxy_pass http://spoolman_updater;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection        "";
+
+        add_header Cache-Control "no-cache, must-revalidate" always;
+        add_header Access-Control-Allow-Origin  "*"        always;
+        add_header Access-Control-Allow-Methods "GET, OPTIONS" always;
+        add_header Access-Control-Allow-Headers "Content-Type, Authorization" always;
+    }
+
+    # ---------- 字体/图标等可长缓存的静态资源 ----------
+    location ~* \.(woff2?|ttf|eot|svg|png|jpe?g|gif|webp|ico)$ {
+        proxy_pass http://spoolman_updater;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header Connection        "";
+
+        add_header Cache-Control "public, max-age=604800" always;
+        add_header Access-Control-Allow-Origin "*" always;
+    }
+
+    # ---------- 其余全部转交 spoolman-updater ----------
+    location / {
+        proxy_pass http://spoolman_updater;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        "upgrade";
+        proxy_read_timeout 120s;
+
+        add_header Access-Control-Allow-Origin  "*"        always;
+        add_header Access-Control-Allow-Methods "GET, OPTIONS" always;
+        add_header Access-Control-Allow-Headers "Content-Type, Authorization" always;
+    }
+}

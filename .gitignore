@@ -1,0 +1,19 @@
+# 依赖
+node_modules/
+__pycache__/
+*.pyc
+
+# 探针调试截图（每次跑探针都会重新生成，不入库）
+/*.png
+
+# 与本项目无关的残留
+/edge-tts-Dockerfile
+
+# 系统 / macOS
+.DS_Store
+._*
+Thumbs.db
+
+# 日志与临时文件
+*.log
+*.tmp

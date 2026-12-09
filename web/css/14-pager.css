@@ -1,0 +1,123 @@
+/* ===========================================================
+   通用分页器：打印历史与最近活动共用
+   =========================================================== */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+/* 作者样式的 display:flex 会盖掉 [hidden] 的 UA 规则，必须显式声明 */
+.pager[hidden] { display: none; }
+
+.hp-info {
+  color: var(--txt-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hp-pages {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.hp-btn {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--txt-2);
+  font-size: 12.5px;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: color 0.14s var(--ease), background-color 0.14s var(--ease),
+              border-color 0.14s var(--ease);
+}
+.hp-btn:hover:not(:disabled):not(.active) {
+  color: var(--txt);
+  border-color: var(--line-strong);
+  background: var(--hover);
+}
+.hp-btn.active {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+.hp-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+.hp-gap {
+  padding: 0 2px;
+  color: var(--txt-3);
+  font-size: 12px;
+  user-select: none;
+}
+.hp-size {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--txt-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.hp-select {
+  height: 28px;
+  padding: 0 22px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background-color: var(--surface-2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%237b8494' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  background-size: 12px;
+  color: var(--txt-2);
+  font-size: 12px;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.hp-select:hover { color: var(--txt); }
+.hp-select:focus { outline: none; border-color: var(--accent); }
+
+/* 历史页沿用原类名，保持既有样式与探针选择器 */
+.hist-pager { }
+
+/* 最近活动：位于底部窄栏，分页条更紧凑、按钮更小 */
+.act-pager {
+  margin-top: 10px;
+  padding: 7px 10px;
+  gap: 8px;
+}
+.act-pager .hp-info { font-size: 11.5px; }
+.act-pager .hp-btn {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  border-radius: 6px;
+}
+.act-pager .hp-size { font-size: 11.5px; }
+.act-pager .hp-select { height: 24px; font-size: 11.5px; }
+
+/* 窄屏：分页条整体换行居中 */
+@media (max-width: 560px) {
+  .pager { padding: 9px 11px; gap: 8px; justify-content: center; }
+  .hp-info { flex: 1 1 100%; text-align: center; }
+  .hp-pages { flex: 1 1 100%; justify-content: center; }
+  .hp-size { flex: 1 1 100%; justify-content: center; }
+  .act-pager { padding: 8px 9px; }
+}

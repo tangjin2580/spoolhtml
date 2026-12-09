@@ -1,0 +1,368 @@
+/* ===========================================================
+   AMS 设备托盘
+   =========================================================== */
+
+/* ===========================================================
+   AMS 托盘核心区（页面第一视觉重点）
+   =========================================================== */
+
+/* AMS 设备分组 */
+.ams-group { margin-bottom: 18px; }
+.ams-group:last-child { margin-bottom: 0; }
+
+.ams-group-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 0 0 9px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ams-group-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--txt);
+  letter-spacing: 0.01em;
+}
+.ams-group-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--txt-3);
+}
+/* 用细竖线分隔各项，比加字符更干净 */
+.ams-group-meta > span + span {
+  position: relative;
+  padding-left: 14px;
+}
+.ams-group-meta > span + span::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 9px;
+  transform: translateY(-50%);
+  background: var(--line-strong);
+}
+.ams-group-meta b {
+  font-weight: 500;
+  color: var(--txt-2);
+}
+/* 状态点：小圆点 + 文字，不发光不闪烁 */
+.ams-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ams-state i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--txt-3);
+  flex: none;
+}
+.ams-state.is-busy i { background: var(--accent); }
+.ams-state.is-busy { color: var(--txt-2); }
+
+/* ── 托盘布局：AMS 主列 + 外轴侧列 ── */
+.tray-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+  gap: 22px;
+  align-items: start;
+}
+.tray-main { min-width: 0; }
+.tray-side { min-width: 0; }
+
+@media (max-width: 860px) {
+  .tray-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+
+/* ── 托盘网格：按数量自适应（列数由 JS 计算，避免出现孤行） ── */
+.tray-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--tray-cols, 4), minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;   /* 展开「更多信息」时只长高自己，同行卡片不被拉长 */
+}
+/* 侧栏（外轴）槽位少，卡片可以窄一些 */
+.tray-side .tray-grid {
+  grid-template-columns: repeat(var(--tray-cols, 1), minmax(0, 1fr));
+}
+
+/* From Uiverse.io by Uncannypotato69 - https://uiverse.io/Uncannypotato69/angry-rattlesnake-53
+   MIT License, Copyright (c) Uncannypotato69 */
+
+/* ===========================================================
+   槽位卡
+   —— 视觉参考 Uiverse「Angry Rattlesnake」（Uncannypotato69）
+   —— 右上角一枚材料色圆片，悬停时放大铺满整卡，卡内文字换成高对比墨色
+   —— 「更多信息」沿用原设计的下划线链接，点开查看槽位详情
+   =========================================================== */
+.tray {
+  position: relative;
+  isolation: isolate;        /* 圆片只在卡内叠放，不越出圆角 */
+  display: flex;
+  flex-direction: column;
+  padding: 13px 15px 13px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+.tray:hover { border-color: var(--line-strong); }
+
+/* 材料色圆片：静止时只在右上角露出 1/4 */
+.tray-blob {
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--fill-color, #5B6675);
+  z-index: -1;
+  pointer-events: none;
+  transform: scale(1);
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* 悬停：圆片放大到铺满整张卡片（展开详情时不再扩张，避免遮住内容） */
+.tray:not(.is-open):hover .tray-blob { transform: scale(1100%); }
+
+/* 卡片头部：槽位号 + 绑定状态（都靠左，把右上角留给色圆片） */
+.tray-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.tray-no {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--txt-2);
+  letter-spacing: 0.01em;
+}
+.tray-state {
+  font-size: 10px;
+  line-height: 1.55;
+  padding: 0 5px;
+  border-radius: var(--r-xs);
+  color: var(--txt-3);
+  background: var(--hover);
+}
+.tray-state.is-bound { color: var(--txt-2); }
+
+/* 材料名：卡面标题，最醒目的文字 */
+.tray-name {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--txt);
+  line-height: 1.25;
+  margin-bottom: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tray-name.is-void {
+  font-weight: 500;
+  color: var(--txt-3);
+}
+
+/* 品牌 + HEX + 色块 */
+.tray-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 11px;
+}
+.tray-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: var(--txt-2);
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: var(--hover);
+}
+.tray-chip.is-hex {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  color: var(--txt-3);
+  letter-spacing: 0.02em;
+}
+.cdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: none;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* 重量：最重要的信息之一 */
+.tray-weight {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+.tray-weight b {
+  font-size: 19px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.tray-weight span {
+  font-size: 11.5px;
+  color: var(--txt-3);
+}
+.tray-weight em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--txt-2);
+}
+
+/* 进度条：使用耗材真实色，低饱和 */
+.tray-bar {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--hover-2);
+  overflow: hidden;
+  margin-bottom: 11px;
+}
+.tray-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--txt-3);
+  transition: width 0.4s var(--ease);
+}
+.tray-bar.is-warn span { background: var(--warn); }
+.tray-bar.is-out span { background: var(--danger); }
+
+/* 槽位状态标记（HA 内部状态） */
+.tray-flags {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  min-height: 16px;
+}
+.tray-flag {
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  padding: 1px 5px;
+  border-radius: var(--r-xs);
+  color: var(--txt-3);
+  background: var(--hover);
+}
+.tray-flag.is-rfid { color: var(--info); background: var(--info-soft); }
+.tray-flag.is-motion { color: var(--warn); background: var(--warn-soft); }
+.tray-flag.is-feeding {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 500;
+}
+.tray-flag.is-empty { color: var(--txt-3); }
+
+/* 料卷选择 */
+.tray-foot { margin-top: auto; }
+.tray-foot .sel { width: 100%; }
+
+/* ── 「更多信息」：原设计的下划线链接 + 箭头 ── */
+.tray-more {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.5s var(--ease);
+}
+.tray-more-text {
+  position: relative;
+  padding-bottom: 1px;
+}
+/* 下划线：与文字同色，悬停时加深 */
+.tray-more-text::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.5;
+  transition: opacity 0.3s var(--ease);
+}
+.tray-more:hover .tray-more-text::before { opacity: 1; }
+.tray-more svg { transition: transform 0.3s var(--ease); }
+.tray-more:hover svg { transform: translateX(3px); }
+
+/* ── 槽位详情面板 ── */
+.tray-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 5px 14px;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+}
+.tray-detail[hidden] { display: none; }
+.td-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.td-k {
+  color: var(--txt-3);
+  white-space: nowrap;
+}
+.td-v {
+  color: var(--txt-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===========================================================
+   悬停：色圆片铺满后，卡内文字统一换成墨色
+   —— 墨色由材料色亮度算出（blobInk）：浅色耗材用深墨，深色用白墨
+   =========================================================== */
+.tray:not(.is-open):hover .tray-no,
+.tray:not(.is-open):hover .tray-state,
+.tray:not(.is-open):hover .tray-name,
+.tray:not(.is-open):hover .tray-chip,
+.tray:not(.is-open):hover .tray-weight b,
+.tray:not(.is-open):hover .tray-weight span,
+.tray:not(.is-open):hover .tray-weight em {
+  color: var(--blob-ink);
+}
+.tray:not(.is-open):hover .tray-chip,
+.tray:not(.is-open):hover .tray-bar {
+  background: var(--blob-soft);
+}
+.tray:not(.is-open):hover .tray-more { color: var(--blob-ink); }
+/* 状态徽标保留语义色，只把底色换成墨色半透明 */
+.tray:not(.is-open):hover .tray-flag { background: var(--blob-soft); }

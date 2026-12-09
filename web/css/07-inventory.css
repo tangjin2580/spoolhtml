@@ -1,0 +1,63 @@
+/* ===========================================================
+   库存清单
+   =========================================================== */
+.stock-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  min-width: 0;
+  transition: border-color 0.16s var(--ease);
+}
+.stock-cell:hover { border-color: var(--line-strong); }
+.stock-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.stock-name {
+  display: block;
+  font-size: 12.5px;
+  color: var(--txt);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stock-meta {
+  display: block;
+  font-size: 10.5px;
+  color: var(--txt-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stock-right {
+  text-align: right;
+  white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.stock-weight {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--txt-2);
+}
+.stock-sub {
+  display: block;
+  font-size: 10px;
+  color: var(--txt-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 库存清单里被总览跳转定位到的耗材：短暂高亮 */
+.stock-cell.is-focus {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+

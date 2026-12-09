@@ -1,0 +1,329 @@
+/* ===========================================================
+   数据分析区与消耗区
+   =========================================================== */
+
+/* ===========================================================
+   数据分析区
+   =========================================================== */
+.analysis-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 28px;
+}
+@media (max-width: 1180px) {
+  .analysis-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .analysis-grid > :nth-child(3) { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .analysis-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .analysis-grid > :nth-child(3) { grid-column: auto; }
+}
+
+/* 分析子块：仅标题 + 内容，无卡片边框 */
+.analysis-cell {
+  min-width: 0;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.analysis-cell-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+.analysis-cell-head h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--txt-2);
+  letter-spacing: 0.01em;
+}
+.analysis-cell-head span {
+  font-size: 10.5px;
+  color: var(--txt-3);
+}
+
+.chart-box {
+  position: relative;
+  height: 178px;
+}
+/* 环形图按容器高度取尺寸，避免占满整行显得空旷 */
+.chart-box canvas {
+  display: block;
+  max-width: 178px;
+  max-height: 178px;
+  margin: 0 auto;
+}
+
+/* 图例：行式列表 */
+.legend {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  font-size: 11.5px;
+  color: var(--txt-2);
+  border-bottom: 1px solid var(--line);
+}
+.legend li:last-child { border-bottom: 0; }
+.swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: none;
+}
+.lg-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-val { color: var(--txt-3); font-size: 11px; white-space: nowrap; }
+
+/* 材料类型：带比例条的列表，信息密度高于环形图 */
+.mat-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.mat-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "top val" "track track" "share share";
+  column-gap: 10px;
+  align-items: baseline;
+}
+.mat-row-top { grid-area: top; min-width: 0; }
+.mat-row-val { grid-area: val; font-size: 11px; color: var(--txt-3); white-space: nowrap; }
+.mat-row-track {
+  grid-area: track;
+  height: 4px;
+  margin-top: 5px;
+  border-radius: 2px;
+  background: var(--hover);
+  overflow: hidden;
+}
+.mat-row-track span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s var(--ease);
+}
+.mat-row-share {
+  grid-area: share;
+  margin-top: 3px;
+  font-size: 10px;
+  color: var(--txt-3);
+}
+.mat-row-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--txt-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mat-row-name i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex: none;
+}
+
+/* 品牌条形：单色，宽度即占比 */
+.brand-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.brand-row {
+  cursor: pointer;
+}
+.brand-row-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.brand-row-name {
+  font-size: 12px;
+  color: var(--txt-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.brand-row-val { font-size: 11px; color: var(--txt-3); white-space: nowrap; }
+.brand-row-share {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  color: var(--txt-3);
+}
+.brand-row-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--hover);
+  overflow: hidden;
+}
+.brand-row-track span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--txt-2);
+  transition: width 0.4s var(--ease);
+}
+.brand-row:hover .brand-row-track span { background: var(--accent); }
+.brand-row.is-on .brand-row-track span { background: var(--accent); }
+
+.brand-detail {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--txt-2);
+  line-height: 1.6;
+}
+.brand-detail b { color: var(--txt); font-weight: 550; }
+.close-x {
+  float: right;
+  border: 0;
+  background: transparent;
+  color: var(--txt-3);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 2px;
+  line-height: 1;
+}
+.close-x:hover { color: var(--txt); }
+
+/* 颜色样本墙：真实 HEX */
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 8px;
+}
+/* 库存清单需要容纳名称 + 余量 + 位置，给更宽的基准 */
+#stockGrid {
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: 8px;
+}
+.color-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.color-chip {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-xs);
+  flex: none;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.color-meta { min-width: 0; }
+.color-name {
+  display: block;
+  font-size: 11.5px;
+  color: var(--txt-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.color-hex {
+  display: block;
+  font-size: 9.5px;
+  color: var(--txt-3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.02em;
+}
+
+/* ===========================================================
+   消耗区
+   =========================================================== */
+.consume-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .consume-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+}
+.trend-wrap { position: relative; height: 190px; }
+.panel-foot {
+  margin: 11px 0 0;
+  font-size: 11px;
+  color: var(--txt-3);
+  line-height: 1.7;
+}
+
+/* 消耗记录：自然列表 */
+.usage-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.usage-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.usage-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex: none;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.usage-item > span:nth-child(2) { flex: 1; min-width: 0; }
+.usage-name {
+  display: block;
+  font-size: 12.5px;
+  color: var(--txt);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.usage-meta {
+  display: block;
+  font-size: 10.5px;
+  color: var(--txt-3);
+}
+.usage-val {
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--txt-2);
+  white-space: nowrap;
+}
+.usage-val small {
+  display: block;
+  font-size: 10px;
+  color: var(--txt-3);
+}
+
+/* 列表底部提示 */
+.list-more {
+  padding: 8px 0 2px;
+  font-size: 10.5px;
+  color: var(--txt-3);
+  text-align: center;
+}
+
+.usage-val.is-void { color: var(--txt-3); }
+
