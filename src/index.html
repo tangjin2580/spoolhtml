@@ -398,11 +398,11 @@
         <span class="log-val num" id="logBefore">—</span>
       </div>
       <div class="log-row">
-        <span class="log-label">本任务该槽位用量</span>
+        <span class="log-label">本任务该槽位预计总量</span>
         <span class="log-val num" id="logTotal">—</span>
       </div>
       <div class="log-row">
-        <span class="log-label">按当前进度折算</span>
+        <span class="log-label">按当前进度折算（建议值）</span>
         <span class="log-val num" id="logSuggest">—</span>
       </div>
       <label class="log-field">
@@ -410,7 +410,7 @@
         <input type="number" id="logInput" min="0" step="0.1" inputmode="decimal" autocomplete="off">
       </label>
       <p class="log-hint" id="logHint">
-        Spoolman 的 use 接口按增量累加，此处填本次实际消耗量并累加到该料卷的已用重量上。
+        默认填入按进度折算的建议值，请核对后修改。Spoolman 的 use 接口按增量累加且无法撤销；同一任务 + 同一料卷只允许写入一次。
       </p>
     </div>
     <div class="modal-foot">

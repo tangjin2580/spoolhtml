@@ -135,45 +135,53 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       };
     })()`);
 
-    // 3) 幂等检查：伪造本地标记，弹窗应变为红色警告
+    // 3) 幂等检查：伪造本地标记，弹窗应变为红色警告且按钮锁死
     out.step3_idempotent = await evalJs(`(() => {
       const orig = localStorage.getItem.bind(localStorage);
-      localStorage.getItem = (k) => String(k).indexOf('spoolman_dash_log:10:') === 0 ? '{"ts":1}' : orig(k);
+      localStorage.getItem = (k) => String(k).indexOf('spoolman_dash_log:10:') === 0
+        ? '{"ts":1,"amount":12.5}' : orig(k);
       const sel = document.getElementById('logSpoolSel');
       sel.dispatchEvent(new Event('change'));
       const h = document.getElementById('logHint');
-      const r = { cls: h.className, text: h.textContent.trim().slice(0, 120) };
+      const b = document.getElementById('logSubmit');
+      const r = { cls: h.className, text: h.textContent.trim().slice(0, 160),
+                  btnDisabled: b.disabled, btnText: b.textContent.trim() };
       localStorage.getItem = orig;
       sel.dispatchEvent(new Event('change'));
       return r;
     })()`);
 
-    // 4) 提交写入
-    //    拦截模式下：请求不会真的发出，但可以断言请求体构造是否正确
+    // 4) 连点防线：快速连点 3 次，应只发出 1 次请求
+    //    这是针对「8 秒连点 5 次扣光整卷」事故的回归断言
     out.step4_submit = await evalJs(`(() => {
       const sel = document.getElementById('logSpoolSel');
       sel.value = 'spool:10';
       sel.dispatchEvent(new Event('change'));
       document.getElementById('logInput').value = '12.5';
-      document.getElementById('logSubmit').click();
-      return { clicked: true };
+      const btn = document.getElementById('logSubmit');
+      btn.click(); btn.click(); btn.click();   // 同一同步块内连点
+      return { clicked: 3, disabledAfter: btn.disabled };
     })()`);
     await sleep(2500);
 
     // 4b) 拦截模式下取出被拦截的请求，校验 URL / method / body
+    //     关键断言：连点 3 次只能有 1 条请求
     out.step4_request = await evalJs(`(() => {
       const calls = window.__spoolUseCalls || [];
       const c = calls[calls.length - 1];
-      if (!c) return { captured: false, calls: calls.length };
+      if (!c) return { captured: false, calls: calls.length, dedupOK: calls.length === 1 };
       let body = null;
       try { body = JSON.parse(c.body); } catch (e) { body = c.body; }
-      return { captured: true, url: c.url, method: c.method, body: body, count: calls.length };
+      return { captured: true, url: c.url, method: c.method, body: body,
+               count: calls.length, dedupOK: calls.length === 1 };
     })()`);
 
     out.step4_result = await evalJs(`(() => {
       const h = document.getElementById('logHint');
       const btn = document.getElementById('logSubmit');
-      return { cls: h.className, text: h.textContent.trim().slice(0, 200), btnText: btn.textContent.trim(), btnDisabled: btn.disabled };
+      return { cls: h.className, text: h.textContent.trim().slice(0, 200),
+               btnText: btn.textContent.trim(), btnDisabled: btn.disabled,
+               lockedAfterWrite: btn.disabled };
     })()`);
 
     // 5) 写入后仪表盘应刷新出该料卷的已用量
